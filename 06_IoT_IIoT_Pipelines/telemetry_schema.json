@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://embedded-edgeai-foundations.local/schemas/telemetry/v1.json",
+  "title": "IIoT Edge Node Telemetry Payload",
+  "description": "Strict MQTT telemetry contract for bare-metal/RTOS nodes and Edge AI gateways.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "device_id",
+    "seq",
+    "timestamp_utc",
+    "uptime_ms",
+    "power",
+    "sensors"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Semantic version of the telemetry payload contract."
+    },
+    "device_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{3,64}$",
+      "description": "Unique hardware node identifier (e.g., stm32-motor-01 or jetson-gate-02)."
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295,
+      "description": "Monotonic 32-bit sequence counter for detecting dropped MQTT publishes."
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp of sample acquisition."
+    },
+    "uptime_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Milliseconds elapsed since last MCU/SoC boot."
+    },
+    "firmware_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.]+)?$",
+      "description": "Firmware semantic version string."
+    },
+    "power": {
+      "type": "object",
+      "required": ["rail_3v3_v"],
+      "additionalProperties": false,
+      "properties": {
+        "vbus_v": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 60.0
+        },
+        "rail_3v3_v": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 5.5
+        },
+        "current_ma": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 50000.0
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mcu_temp_c": {
+          "type": "number",
+          "minimum": -55.0,
+          "maximum": 150.0
+        },
+        "rssi_dbm": {
+          "type": "integer",
+          "minimum": -140,
+          "maximum": 0
+        },
+        "ring_buffer_drops": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bus_crc_errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "watchdog_resets": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "sensors": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["channel", "value", "unit", "quality"],
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          },
+          "quality": {
+            "type": "string",
+            "enum": ["GOOD", "STALE", "FAULT"]
+          }
+        }
+      }
+    },
+    "edge_ai_events": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": ["label", "confidence"],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
+          },
+          "clip_id": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      }
+    }
+  }
+}
