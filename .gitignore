@@ -1,0 +1,98 @@
+# ==============================================================================
+# Embedded C / C++ / STM32 Build Artifacts
+# ==============================================================================
+*.o
+*.obj
+*.d
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+*.elf
+*.bin
+*.hex
+*.srec
+*.dfu
+*.map
+*.lst
+*.su
+*.cyclo
+*.exe
+*.out
+*.pdb
+*.ilk
+
+# Build directories & CMake / Make / Meson
+build/
+cmake-build-*/
+Debug/
+Release/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile.bak
+compile_commands.json
+
+# Embedded IDE metadata (STM32CubeIDE / Keil / IAR / PlatformIO)
+.cproject
+.project
+.settings/
+*.uvguix.*
+*.uvoptx
+*.dep
+.pio/
+
+# ==============================================================================
+# Python & Edge AI
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+eggs/
+.eggs/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local captures, clips, and binary model weights (keep schemas/scripts tracked)
+*.mp4
+*.avi
+*.mkv
+*.ts
+*.h264
+*.weights
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# ==============================================================================
+# Logic Analyzer / Oscilloscope Large Captures & Temp Files
+# ==============================================================================
+*.sal
+*.sr
+*.vcd
+*.csv.tmp
+
+# ==============================================================================
+# Editor & OS Artifacts
+# ==============================================================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/extensions.json
