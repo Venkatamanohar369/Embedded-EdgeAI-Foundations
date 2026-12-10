@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "device_id": "stm32-motor-node-01",
+  "seq": 1042,
+  "timestamp_utc": "2026-12-10T16:30:00Z",
+  "uptime_ms": 842510,
+  "firmware_version": "0.2.0",
+  "power": {
+    "vbus_v": 24.05,
+    "rail_3v3_v": 3.31,
+    "current_ma": 412.5
+  },
+  "diagnostics": {
+    "mcu_temp_c": 41.2,
+    "rssi_dbm": -58,
+    "ring_buffer_drops": 0,
+    "bus_crc_errors": 0,
+    "watchdog_resets": 0
+  },
+  "sensors": [
+    {
+      "channel": "motor_rpm",
+      "value": 1480.5,
+      "unit": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "channel": "winding_temp",
+      "value": 46.8,
+      "unit": "C",
+      "quality": "GOOD"
+    }
+  ],
+  "edge_ai_events": [
+    {
+      "label": "belt_misalignment",
+      "confidence": 0.91,
+      "clip_id": "20261210_163000_000_belt_misalignment"
+    }
+  ]
+}
