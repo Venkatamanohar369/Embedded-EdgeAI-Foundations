@@ -14,58 +14,7 @@
  * ring-buffer drain loops.
  */
 
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
-
-#define FRAME_SOF0        ((uint8_t)0xAAU)
-#define FRAME_SOF1        ((uint8_t)0x55U)
-#define FRAME_MAX_PAYLOAD ((uint8_t)64U)
-#define FRAME_HEADER_LEN  (2U + 4U + 1U) /* SOF0 + SOF1 + ID(4) + LEN(1) */
-#define FRAME_CRC_LEN     (2U)
-#define FRAME_MAX_WIRE_LEN ((size_t)FRAME_HEADER_LEN + (size_t)FRAME_MAX_PAYLOAD + (size_t)FRAME_CRC_LEN)
-
-typedef enum {
-    FP_STATE_WAIT_SOF0 = 0,
-    FP_STATE_WAIT_SOF1,
-    FP_STATE_READ_ID,
-    FP_STATE_READ_LEN,
-    FP_STATE_READ_PAYLOAD,
-    FP_STATE_READ_CRC_LO,
-    FP_STATE_READ_CRC_HI
-} fp_state_t;
-
-typedef enum {
-    FP_INCOMPLETE = 0,
-    FP_FRAME_READY = 1,
-    FP_ERR_INVALID_ARG = -1,
-    FP_ERR_BAD_LENGTH = -2,
-    FP_ERR_BAD_CRC = -3
-} fp_status_t;
-
-typedef struct {
-    uint32_t frame_id;
-    uint8_t length;
-    uint8_t payload[FRAME_MAX_PAYLOAD];
-} parsed_frame_t;
-
-typedef struct {
-    uint32_t frames_ok;
-    uint32_t crc_errors;
-    uint32_t length_errors;
-    uint32_t framing_errors;
-} fp_stats_t;
-
-typedef struct {
-    fp_state_t state;
-    uint8_t id_idx;
-    uint8_t id_bytes[4];
-    uint8_t payload_idx;
-    uint16_t rx_crc;
-    uint16_t running_crc;
-    parsed_frame_t frame;
-    fp_stats_t stats;
-} frame_parser_t;
+#include "frame_parser.h"
 
 static uint16_t crc16_ccitt_update(uint16_t crc, uint8_t byte) {
     crc ^= (uint16_t)((uint16_t)byte << 8U);
@@ -99,6 +48,18 @@ void frame_parser_init(frame_parser_t *parser) {
     parser->stats.crc_errors = 0U;
     parser->stats.length_errors = 0U;
     parser->stats.framing_errors = 0U;
+    parser->stats.idle_resets = 0U;
+}
+
+void frame_parser_reset(frame_parser_t *parser) {
+    if (parser == NULL) {
+        return;
+    }
+
+    if (parser->state != FP_STATE_WAIT_SOF0) {
+        parser->stats.idle_resets++;
+    }
+    parser_reset_fsm(parser);
 }
 
 fp_status_t frame_parser_feed_byte(frame_parser_t *parser,
