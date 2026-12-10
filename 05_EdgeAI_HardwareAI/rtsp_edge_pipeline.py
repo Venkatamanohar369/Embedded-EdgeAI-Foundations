@@ -64,6 +64,8 @@ class PipelineConfig:
             raise ValueError("Clip buffer durations must be >= 0.")
         if self.alert_cooldown_seconds < 0.0:
             raise ValueError("alert_cooldown_seconds must be >= 0.")
+        if self.reconnect_delay_seconds < 0.0:
+            raise ValueError("reconnect_delay_seconds must be >= 0.")
         if self.roi is not None:
             self.roi.validate()
 
@@ -173,14 +175,23 @@ class RtspCaptureClient:
 
     def read_frame(self) -> Any | None:
         if self._cap is None:
-            self.open()
+            try:
+                self.open()
+            except ConnectionError as exc:
+                LOGGER.warning("RTSP open failed (%s); retrying in %.1fs.", exc, self._reconnect_delay_seconds)
+                time.sleep(self._reconnect_delay_seconds)
+                return None
 
         ok, frame = self._cap.read()
         if not ok or frame is None:
             LOGGER.warning("RTSP frame read failed; reconnecting after %.1fs.", self._reconnect_delay_seconds)
             self.close()
             time.sleep(self._reconnect_delay_seconds)
-            self.open()
+            try:
+                self.open()
+            except ConnectionError as exc:
+                LOGGER.warning("RTSP reconnect failed (%s).", exc)
+                return None
             ok, frame = self._cap.read()
             if not ok or frame is None:
                 return None
@@ -217,7 +228,8 @@ class TimestampClipWriter:
             raise ValueError("Cannot write an empty frame sequence.")
 
         stamp = format_utc_stamp(trigger_event.timestamp_utc)
-        safe_label = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in trigger_event.label)
+        raw_label = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in trigger_event.label)
+        safe_label = raw_label.strip("_") or "event"
         clip_path = self._output_dir / f"{stamp}_{safe_label}.mp4"
         meta_path = clip_path.with_suffix(".json")
 
@@ -301,6 +313,7 @@ class RtspEdgePipeline:
         detector: FrameDetector | None = None,
         alert_sink: AlertSink | None = None,
         clock_fn: Callable[[], float] = time.time,
+        on_detect_hook: Callable[[DetectionEvent], None] | None = None,
     ) -> None:
         config.validate()
         self._config = config
@@ -310,6 +323,7 @@ class RtspEdgePipeline:
             cooldown_seconds=config.alert_cooldown_seconds,
         )
         self._clock_fn = clock_fn
+        self._on_detect_hook = on_detect_hook
 
         pre_count = max(1, int(round(config.target_fps * config.pre_event_seconds)))
         self._ring = BoundedFrameBuffer(max_frames=pre_count)
@@ -340,29 +354,38 @@ class RtspEdgePipeline:
             self._pending_clip_frames.append(item)
             self._pending_remaining -= 1
             if self._pending_remaining <= 0:
-                clip_path = self._clip_writer.write_clip(
-                    self._pending_clip_frames, self._pending_event
-                )
-                self._alert_sink.trigger(self._pending_event, clip_path)
-                self._pending_event = None
-                self._pending_clip_frames = []
-                return clip_path
+                return self.flush()
             return None
 
         detections = self._detector.detect(cropped, now_utc)
         if detections:
             primary = max(detections, key=lambda d: d.confidence)
+            if self._on_detect_hook is not None:
+                self._on_detect_hook(primary)
             self._pending_event = primary
             self._pending_clip_frames = self._ring.snapshot()
             if self._post_frames_target == 0:
-                clip_path = self._clip_writer.write_clip(self._pending_clip_frames, primary)
-                self._alert_sink.trigger(primary, clip_path)
-                self._pending_event = None
-                self._pending_clip_frames = []
-                return clip_path
+                return self.flush()
             self._pending_remaining = self._post_frames_target
 
         return None
+
+    def flush(self) -> Path | None:
+        """Finalize and dispatch any in-progress post-event clip immediately."""
+        if self._pending_event is None or not self._pending_clip_frames:
+            self._pending_event = None
+            self._pending_clip_frames = []
+            self._pending_remaining = 0
+            return None
+
+        clip_path = self._clip_writer.write_clip(
+            self._pending_clip_frames, self._pending_event
+        )
+        self._alert_sink.trigger(self._pending_event, clip_path)
+        self._pending_event = None
+        self._pending_clip_frames = []
+        self._pending_remaining = 0
+        return clip_path
 
     def run_stream(self, frames: Iterable[Any]) -> list[Path]:
         """Process an iterable of frames (live RTSP stream or deterministic test feed)."""
@@ -371,6 +394,9 @@ class RtspEdgePipeline:
             clip_path = self.process_frame(frame)
             if clip_path is not None:
                 written_clips.append(clip_path)
+        flushed = self.flush()
+        if flushed is not None:
+            written_clips.append(flushed)
         return written_clips
 
 
@@ -439,13 +465,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     pipeline = RtspEdgePipeline(config=config)
 
     with RtspCaptureClient(config.rtsp_url, config.reconnect_delay_seconds) as client:
-        count = 0
-        while args.max_frames <= 0 or count < args.max_frames:
-            frame = client.read_frame()
-            if frame is None:
-                continue
-            pipeline.process_frame(frame)
-            count += 1
+        try:
+            count = 0
+            while args.max_frames <= 0 or count < args.max_frames:
+                frame = client.read_frame()
+                if frame is None:
+                    continue
+                pipeline.process_frame(frame)
+                count += 1
+        finally:
+            pipeline.flush()
 
     return 0
 
