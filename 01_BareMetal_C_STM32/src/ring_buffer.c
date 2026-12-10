@@ -46,6 +46,13 @@ rb_status_t ring_buffer_reset(ring_buffer_t *rb) {
     return RB_OK;
 }
 
+size_t ring_buffer_capacity(const ring_buffer_t *rb) {
+    if (!is_valid_rb(rb)) {
+        return 0U;
+    }
+    return rb->capacity;
+}
+
 size_t ring_buffer_count(const ring_buffer_t *rb) {
     if (!is_valid_rb(rb)) {
         return 0U;
@@ -70,7 +77,9 @@ bool ring_buffer_is_empty(const ring_buffer_t *rb) {
         return true;
     }
 
-    return rb->head == rb->tail;
+    const size_t head = rb->head;
+    const size_t tail = rb->tail;
+    return head == tail;
 }
 
 bool ring_buffer_is_full(const ring_buffer_t *rb) {
@@ -78,7 +87,9 @@ bool ring_buffer_is_full(const ring_buffer_t *rb) {
         return false;
     }
 
-    return (rb->head - rb->tail) >= rb->capacity;
+    const size_t head = rb->head;
+    const size_t tail = rb->tail;
+    return (head - tail) >= rb->capacity;
 }
 
 rb_status_t ring_buffer_push(ring_buffer_t *rb, uint8_t byte) {
@@ -177,4 +188,20 @@ size_t ring_buffer_read(ring_buffer_t *rb, uint8_t *out_data, size_t len) {
     rb->tail = tail + to_read;
 
     return to_read;
+}
+
+size_t ring_buffer_discard(ring_buffer_t *rb, size_t len) {
+    if (!is_valid_rb(rb) || (len == 0U)) {
+        return 0U;
+    }
+
+    const size_t head = rb->head;
+    const size_t tail = rb->tail;
+    const size_t available = head - tail;
+    const size_t to_drop = (len < available) ? len : available;
+
+    RB_COMPILER_BARRIER();
+    rb->tail = tail + to_drop;
+
+    return to_drop;
 }

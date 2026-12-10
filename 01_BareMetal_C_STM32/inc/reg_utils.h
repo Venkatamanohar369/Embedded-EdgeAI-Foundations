@@ -39,24 +39,24 @@ extern "C" {
 /* Bit and Bitfield Helpers (Unsigned-Safe)                                   */
 /* -------------------------------------------------------------------------- */
 
-/** Single-bit mask at bit position n (0..31). */
-#define BIT32(n) ((uint32_t)1U << (uint32_t)(n))
+/** Single-bit mask at bit position n (0..31); evaluates to 0 if n >= 32. */
+#define BIT32(n) (((uint32_t)(n) < 32U) ? ((uint32_t)1U << (uint32_t)(n)) : 0U)
 
 /** Contiguous bitmask of `width` bits (1..32) starting at bit 0. */
 #define BIT_MASK32(width) \
     (((uint32_t)(width) >= 32U) ? 0xFFFFFFFFU : (((uint32_t)1U << (uint32_t)(width)) - 1U))
 
-/** Bitfield mask of `width` bits shifted to bit position `pos`. */
+/** Bitfield mask of `width` bits shifted to bit position `pos` (0 if pos >= 32). */
 #define FIELD_MASK32(pos, width) \
-    ((uint32_t)(BIT_MASK32(width) << (uint32_t)(pos)))
+    (((uint32_t)(pos) >= 32U) ? 0U : ((uint32_t)(BIT_MASK32(width) << (uint32_t)(pos))))
 
 /** Encode `val` into a bitfield at `(pos, width)`, masked to prevent overflow. */
 #define FIELD_PREP32(pos, width, val) \
-    ((((uint32_t)(val)) & BIT_MASK32(width)) << (uint32_t)(pos))
+    (((uint32_t)(pos) >= 32U) ? 0U : ((((uint32_t)(val)) & BIT_MASK32(width)) << (uint32_t)(pos)))
 
 /** Extract and right-align a bitfield at `(pos, width)` from `reg_val`. */
 #define FIELD_GET32(reg_val, pos, width) \
-    ((((uint32_t)(reg_val)) >> (uint32_t)(pos)) & BIT_MASK32(width))
+    (((uint32_t)(pos) >= 32U) ? 0U : ((((uint32_t)(reg_val)) >> (uint32_t)(pos)) & BIT_MASK32(width)))
 
 /* -------------------------------------------------------------------------- */
 /* Read-Modify-Write Register Helpers                                         */
@@ -85,6 +85,12 @@ extern "C" {
 
 /** Read masked bits from `reg`. */
 #define REG_READ_BITS(reg, mask) ((uint32_t)((reg) & (uint32_t)(mask)))
+
+/** Return true if any bit in `mask` is set in `reg`. */
+#define REG_TEST_BITS(reg, mask) (((reg) & (uint32_t)(mask)) != 0U)
+
+/** Return true if all bits in `mask` are set in `reg`. */
+#define REG_TEST_ALL_BITS(reg, mask) (((reg) & (uint32_t)(mask)) == (uint32_t)(mask))
 
 /** Write a specific bitfield `(pos, width)` inside `reg` preserving other bits. */
 #define REG_WRITE_FIELD(reg, pos, width, val) \

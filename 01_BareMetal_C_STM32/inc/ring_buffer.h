@@ -54,6 +54,11 @@ rb_status_t ring_buffer_init(ring_buffer_t *rb, uint8_t *storage, size_t capacit
 rb_status_t ring_buffer_reset(ring_buffer_t *rb);
 
 /**
+ * @brief Return total configured capacity in bytes (0 if uninitialized/NULL).
+ */
+size_t ring_buffer_capacity(const ring_buffer_t *rb);
+
+/**
  * @brief Return number of bytes currently stored in the ring buffer.
  */
 size_t ring_buffer_count(const ring_buffer_t *rb);
@@ -107,6 +112,13 @@ size_t ring_buffer_write(ring_buffer_t *rb, const uint8_t *data, size_t len);
  * @return Number of bytes actually read (0..len).
  */
 size_t ring_buffer_read(ring_buffer_t *rb, uint8_t *out_data, size_t len);
+
+/**
+ * @brief Discard up to `len` oldest bytes without copying out.
+ *
+ * @return Number of bytes discarded (0..len).
+ */
+size_t ring_buffer_discard(ring_buffer_t *rb, size_t len);
 
 #ifdef __cplusplus
 }
