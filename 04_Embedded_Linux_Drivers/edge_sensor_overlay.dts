@@ -1,0 +1,43 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * Device Tree Overlay: Edge Sensor SPI + Interrupt GPIO Binding
+ * Target example: Raspberry Pi / ARM64 SBC (`spi0`, `gpio` bank)
+ *
+ * Compile with:
+ *   dtc -@ -I dts -O dtb -o edge_sensor_overlay.dtbo edge_sensor_overlay.dts
+ */
+
+/ {
+    compatible = "brcm,bcm2711";
+
+    fragment@0 {
+        target = <&spi0>;
+        __overlay__ {
+            #address-cells = <1>;
+            #size-cells = <0>;
+            status = "okay";
+
+            edge_imu@0 {
+                compatible = "invensense,icm42688";
+                reg = <0>;                     /* CE0 */
+                spi-max-frequency = <8000000>; /* 8 MHz verified on scope */
+                interrupt-parent = <&gpio>;
+                interrupts = <17 2>;           /* GPIO17, falling edge (IRQ_TYPE_EDGE_FALLING) */
+                status = "okay";
+            };
+        };
+    };
+
+    fragment@1 {
+        target = <&gpio>;
+        __overlay__ {
+            edge_alert_pins: edge_alert_pins {
+                brcm,pins = <17 27>;
+                brcm,function = <0 1>; /* GPIO17 input, GPIO27 output */
+                brcm,pull = <2 0>;     /* GPIO17 pull-up, GPIO27 no-pull */
+            };
+        };
+    };
+};
