@@ -100,6 +100,7 @@ Never connect an expensive MCU or SoC to an unverified power rail. Follow this b
 
 ### 5.1 Setup & Grounding
 - [ ] **Shared Ground Reference:** Connect at least one logic analyzer `GND` lead directly to the device-under-test ground near the signal header (use multiple `GND` leads for SPI $> 10\,\text{MHz}$).
+- [ ] **10x Probe Compensation & Short Ground Spring:** On an oscilloscope, use $10\times$ attenuation for high-speed clocks/PWM (reduces capacitive loading from $\sim 100\,\text{pF}$ to $\sim 10\text{--}15\,\text{pF}$), verify flat $1\,\text{kHz}$ square-wave probe compensation before measuring overshoot, and swap long alligator ground leads for a short ground spring to avoid artificial ringing.
 - [ ] **Sample Rate Rule ($4\times$ to $10\times$ Nyquist):** Sample at least $4\times$ (ideally $10\times$) the highest clock or baud rate (e.g., $\ge 4\,\text{MHz}$ for $400\,\text{kHz}$ I2C; $\ge 24\,\text{MHz}$ for $4\,\text{MHz}$ SPI).
 - [ ] **Logic Threshold Verification:** Configure the analyzer threshold voltage to match the bus logic level ($\approx 1.65\,\text{V}$ for $3.3\,\text{V}$ CMOS, $\approx 0.9\,\text{V}$ for $1.8\,\text{V}$ logic).
 

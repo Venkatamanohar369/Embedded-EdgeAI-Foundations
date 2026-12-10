@@ -44,6 +44,8 @@ Embedded-EdgeAI-Foundations/
 ├── 05_EdgeAI_HardwareAI/                 # RTSP capture, event clipping, and local inference scaffolds
 ├── 06_IoT_IIoT_Pipelines/                # Telemetry JSON schemas and edge-to-broker pipelines
 ├── 07_Robotics_Control/                  # Discrete control loops, filters, and actuator drivers
+├── tests/                                # Host C11 and Python unit test suites
+├── Makefile                              # Cross-module build and host test entrypoint
 └── docs/                                 # Simulation workflows, lab logs, and reference notes
 ```
 
@@ -54,10 +56,34 @@ Embedded-EdgeAI-Foundations/
 - **Electronics & Bench Diagnostics:** [`00_Electronics_And_Troubleshooting/COMPONENTS_AND_DEBUGGING.md`](./00_Electronics_And_Troubleshooting/COMPONENTS_AND_DEBUGGING.md) — Component selection formulas, I2C pull-up sizing, MOSFET gate-drive checks, power-rail sequencing, and logic analyzer checklists.
 - **Bare-Metal Register Utilities:** [`01_BareMetal_C_STM32/inc/reg_utils.h`](./01_BareMetal_C_STM32/inc/reg_utils.h) — Type-safe `volatile` MMIO access macros and atomic-friendly bitfield manipulation helpers.
 - **Deterministic Ring Buffer:** [`01_BareMetal_C_STM32/inc/ring_buffer.h`](./01_BareMetal_C_STM32/inc/ring_buffer.h) & [`01_BareMetal_C_STM32/src/ring_buffer.c`](./01_BareMetal_C_STM32/src/ring_buffer.c) — Power-of-two caller-allocated FIFO with single-producer/single-consumer ISR safety.
-- **Protocol Frame Parser:** [`02_Protocols_UART_SPI_I2C_CAN/frame_parser.c`](./02_Protocols_UART_SPI_I2C_CAN/frame_parser.c) — Finite-state machine decoder with SOF synchronization, length bounds checking, and CRC-16-CCITT verification.
-- **Edge AI RTSP Pipeline:** [`05_EdgeAI_HardwareAI/rtsp_edge_pipeline.py`](./05_EdgeAI_HardwareAI/rtsp_edge_pipeline.py) — Modular RTSP ingestion, rolling pre-event frame buffer, timestamped MP4 clipping, and local alert dispatch.
-- **IIoT & Robotics Foundations:** [`06_IoT_IIoT_Pipelines/telemetry_schema.json`](./06_IoT_IIoT_Pipelines/telemetry_schema.json) (Draft 2020-12 MQTT telemetry schema) & [`07_Robotics_Control/pid_controller.c`](./07_Robotics_Control/pid_controller.c) (discrete PID with back-calculation anti-windup and low-pass derivative filter).
+- **Protocol Frame Parser:** [`02_Protocols_UART_SPI_I2C_CAN/frame_parser.h`](./02_Protocols_UART_SPI_I2C_CAN/frame_parser.h) & [`frame_parser.c`](./02_Protocols_UART_SPI_I2C_CAN/frame_parser.c) — Finite-state machine decoder with SOF synchronization, idle-line reset, length bounds checking, and CRC-16-CCITT verification.
+- **RTOS Task Monitor:** [`03_RTOS_RealTime/rtos_task_monitor.h`](./03_RTOS_RealTime/rtos_task_monitor.h) & [`rtos_task_monitor.c`](./03_RTOS_RealTime/rtos_task_monitor.c) — Static WCET/BCET, deadline-miss, RMA CPU utilization, and stack headroom tracker.
+- **Embedded Linux Drivers:** [`04_Embedded_Linux_Drivers/edge_sensor_overlay.dts`](./04_Embedded_Linux_Drivers/edge_sensor_overlay.dts) & [`linux_gpio_events.c`](./04_Embedded_Linux_Drivers/linux_gpio_events.c) — Device Tree overlay for SPI/IRQ binding and modern Linux GPIO v2 chardev `poll()` monitor.
+- **Edge AI RTSP Pipeline:** [`05_EdgeAI_HardwareAI/rtsp_edge_pipeline.py`](./05_EdgeAI_HardwareAI/rtsp_edge_pipeline.py) — Resilient RTSP ingestion, ROI cropping, rolling pre-event frame buffer, timestamped MP4 clipping, and local alert dispatch.
+- **IIoT & Robotics Foundations:** [`06_IoT_IIoT_Pipelines/telemetry_schema.json`](./06_IoT_IIoT_Pipelines/telemetry_schema.json) + [`telemetry_validator.py`](./06_IoT_IIoT_Pipelines/telemetry_validator.py), and [`07_Robotics_Control/pid_controller.h`](./07_Robotics_Control/pid_controller.h) + [`pid_controller.c`](./07_Robotics_Control/pid_controller.c) (discrete PID with derivative-on-measurement, conditional-integration anti-windup, and low-pass derivative filter).
 - **Simulation & Lab Log:** [`docs/LAB_LOG.md`](./docs/LAB_LOG.md) — Wokwi simulation workflow and structured build/troubleshooting log.
+
+---
+
+## Host Verification & Build
+
+Run all C11 (`-std=c11 -Wall -Wextra -Wpedantic -Werror`) and Python unit tests locally:
+
+```bash
+make test
+```
+
+Or run directly without `make`:
+
+```bash
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -O2 \
+  -I01_BareMetal_C_STM32/inc -I02_Protocols_UART_SPI_I2C_CAN -I03_RTOS_RealTime -I07_Robotics_Control \
+  01_BareMetal_C_STM32/src/ring_buffer.c 02_Protocols_UART_SPI_I2C_CAN/frame_parser.c \
+  03_RTOS_RealTime/rtos_task_monitor.c 07_Robotics_Control/pid_controller.c tests/test_embedded_c.c \
+  -lm -o build/test_embedded_c && ./build/test_embedded_c
+
+python -B -m unittest discover -s tests -p "test_*.py" -v
+```
 
 ---
 
