@@ -10,34 +10,10 @@
  *     actuator saturation.
  */
 
+#include "pid_controller.h"
+
 #include <math.h>
-#include <stdbool.h>
 #include <stddef.h>
-
-typedef enum {
-    PID_OK = 0,
-    PID_ERR_INVALID_ARG = -1
-} pid_status_t;
-
-typedef struct {
-    float kp;
-    float ki;
-    float kd;
-    float dt_s;
-    float tau_d_s;
-    float out_min;
-    float out_max;
-} pid_config_t;
-
-typedef struct {
-    pid_config_t cfg;
-    float integrator;
-    float prev_measurement;
-    float filtered_derivative;
-    float last_output;
-    bool initialized;
-    bool has_prev_sample;
-} pid_controller_t;
 
 static float clampf_range(float value, float min_val, float max_val) {
     if (value < min_val) {
@@ -65,7 +41,7 @@ static bool is_valid_config(const pid_config_t *cfg) {
 }
 
 void pid_reset(pid_controller_t *pid, float current_measurement) {
-    if (pid == NULL) {
+    if ((pid == NULL) || !pid->initialized) {
         return;
     }
 
@@ -91,6 +67,20 @@ pid_status_t pid_init(pid_controller_t *pid, const pid_config_t *cfg) {
     pid_reset(pid, 0.0f);
     pid->has_prev_sample = false;
 
+    return PID_OK;
+}
+
+pid_status_t pid_set_gains(pid_controller_t *pid, float kp, float ki, float kd) {
+    if ((pid == NULL) || !pid->initialized) {
+        return PID_ERR_INVALID_ARG;
+    }
+    if (!isfinite(kp) || !isfinite(ki) || !isfinite(kd)) {
+        return PID_ERR_INVALID_ARG;
+    }
+
+    pid->cfg.kp = kp;
+    pid->cfg.ki = ki;
+    pid->cfg.kd = kd;
     return PID_OK;
 }
 
@@ -126,14 +116,18 @@ pid_status_t pid_update(pid_controller_t *pid,
     pid->prev_measurement = measurement;
 
     /* Conditional integration: freeze integrator if saturated and error pushes further. */
-    const float candidate_i = pid->integrator + (pid->cfg.ki * error * pid->cfg.dt_s);
-    const float unclamped_sum = p_term + candidate_i + d_term;
+    if (pid->cfg.ki != 0.0f) {
+        const float candidate_i = pid->integrator + (pid->cfg.ki * error * pid->cfg.dt_s);
+        const float unclamped_sum = p_term + candidate_i + d_term;
 
-    const bool sat_high = (unclamped_sum > pid->cfg.out_max) && (error > 0.0f);
-    const bool sat_low = (unclamped_sum < pid->cfg.out_min) && (error < 0.0f);
+        const bool sat_high = (unclamped_sum > pid->cfg.out_max) && (error > 0.0f);
+        const bool sat_low = (unclamped_sum < pid->cfg.out_min) && (error < 0.0f);
 
-    if (!sat_high && !sat_low) {
-        pid->integrator = clampf_range(candidate_i, pid->cfg.out_min, pid->cfg.out_max);
+        if (!sat_high && !sat_low) {
+            const float i_min = (pid->cfg.out_min < 0.0f) ? pid->cfg.out_min : 0.0f;
+            const float i_max = (pid->cfg.out_max > 0.0f) ? pid->cfg.out_max : 0.0f;
+            pid->integrator = clampf_range(candidate_i, i_min, i_max);
+        }
     }
 
     const float output = clampf_range(p_term + pid->integrator + d_term,
