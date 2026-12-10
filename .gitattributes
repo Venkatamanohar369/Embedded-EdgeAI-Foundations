@@ -1,0 +1,19 @@
+# Enforce consistent LF line endings across cross-platform embedded toolchains
+* text=auto eol=lf
+
+# Windows batch scripts require CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Keep placeholder files untouched
+.gitkeep -text
+
+# Treat binary / waveform / media files as binary
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.pdf binary
+*.bin binary
+*.elf binary
+*.hex binary
+*.sal binary
