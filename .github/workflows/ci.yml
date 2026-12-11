@@ -1,0 +1,82 @@
+name: Embedded & Edge AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  c-host-and-sanitizers:
+    name: C11 Strict Build & Sanitizers (ASan/UBSan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run C11 unit tests (-Wall -Wextra -Wpedantic -Werror)
+        run: make test-c
+
+      - name: Run C11 unit tests under AddressSanitizer & UndefinedBehaviorSanitizer
+        run: make test-sanitizers
+
+      - name: Run static analysis (cppcheck)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cppcheck
+          cppcheck --enable=warning,style,performance,portability --error-exitcode=1 \
+            --std=c11 --suppress=missingIncludeSystem \
+            -I01_BareMetal_C_STM32/inc \
+            -I02_Protocols_UART_SPI_I2C_CAN \
+            -I03_RTOS_RealTime \
+            -I07_Robotics_Control \
+            01_BareMetal_C_STM32/src \
+            02_Protocols_UART_SPI_I2C_CAN \
+            03_RTOS_RealTime \
+            07_Robotics_Control
+
+  arm-cortex-m4-cross-compile:
+    name: ARM Cortex-M4 Cross-Compile Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install arm-none-eabi-gcc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi
+
+      - name: Cross-compile bare-metal, protocol, RTOS, and PID modules
+        run: |
+          mkdir -p build/arm
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -std=c11 -Wall -Wextra -Wpedantic -Werror -Os \
+            -I01_BareMetal_C_STM32/inc -I02_Protocols_UART_SPI_I2C_CAN -I03_RTOS_RealTime -I07_Robotics_Control \
+            -c 01_BareMetal_C_STM32/src/ring_buffer.c -o build/arm/ring_buffer.o
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -std=c11 -Wall -Wextra -Wpedantic -Werror -Os \
+            -I01_BareMetal_C_STM32/inc -c 01_BareMetal_C_STM32/src/hal_gpio_uart.c -o build/arm/hal_gpio_uart.o
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -std=c11 -Wall -Wextra -Wpedantic -Werror -Os \
+            -I01_BareMetal_C_STM32/inc -c 01_BareMetal_C_STM32/src/crc32_hw_sw.c -o build/arm/crc32_hw_sw.o
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -std=c11 -Wall -Wextra -Wpedantic -Werror -Os \
+            -I02_Protocols_UART_SPI_I2C_CAN -c 02_Protocols_UART_SPI_I2C_CAN/frame_parser.c -o build/arm/frame_parser.o
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -std=c11 -Wall -Wextra -Wpedantic -Werror -Os \
+            -I02_Protocols_UART_SPI_I2C_CAN -c 02_Protocols_UART_SPI_I2C_CAN/i2c_bus_recovery.c -o build/arm/i2c_bus_recovery.o
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -std=c11 -Wall -Wextra -Wpedantic -Werror -Os \
+            -I03_RTOS_RealTime -c 03_RTOS_RealTime/rtos_task_monitor.c -o build/arm/rtos_task_monitor.o
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -std=c11 -Wall -Wextra -Wpedantic -Werror -Os \
+            -I03_RTOS_RealTime -c 03_RTOS_RealTime/fixed_block_pool.c -o build/arm/fixed_block_pool.o
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -std=c11 -Wall -Wextra -Wpedantic -Werror -Os \
+            -I07_Robotics_Control -c 07_Robotics_Control/pid_controller.c -o build/arm/pid_controller.o
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -std=c11 -Wall -Wextra -Wpedantic -Werror -Os \
+            -I07_Robotics_Control -c 07_Robotics_Control/quad_encoder_estimator.c -o build/arm/quad_encoder_estimator.o
+
+  python-suite:
+    name: Python Edge AI, IIoT & Sizing Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Python unit tests and CLI checks
+        run: make test-py
