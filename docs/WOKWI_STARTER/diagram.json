@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "author": "Embedded-EdgeAI-Foundations",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-stm32-nucleo-c031c6",
+      "id": "mcu",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "status_led",
+      "top": 60,
+      "left": 280,
+      "attrs": { "color": "green" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_led",
+      "top": 140,
+      "left": 260,
+      "attrs": { "value": "330" }
+    },
+    {
+      "type": "wokwi-logic-analyzer",
+      "id": "la",
+      "top": -110,
+      "left": 260,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [ "mcu:PA5", "status_led:A", "green", [ "h20" ] ],
+    [ "status_led:C", "r_led:1", "black", [ "v0" ] ],
+    [ "r_led:2", "mcu:GND.1", "black", [ "h-40" ] ],
+    [ "mcu:PA2", "la:D0", "gold", [ "v-20" ] ],
+    [ "mcu:PA3", "la:D1", "blue", [ "v-30" ] ],
+    [ "mcu:GND.1", "la:GND", "black", [ "v-10" ] ]
+  ],
+  "dependencies": {}
+}
