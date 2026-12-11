@@ -23,7 +23,7 @@
 *.pdb
 *.ilk
 
-# Build directories & CMake / Make / Meson
+# Build directories & CMake / Make / Meson / Kernel Modules
 build/
 cmake-build-*/
 Debug/
@@ -33,6 +33,16 @@ CMakeCache.txt
 cmake_install.cmake
 Makefile.bak
 compile_commands.json
+*.dtbo
+*.ko
+*.mod
+*.mod.c
+*.order
+Module.symvers
+.tmp_versions/
+*.gcda
+*.gcno
+04_Embedded_Linux_Drivers/linux_gpio_events
 
 # Embedded IDE metadata (STM32CubeIDE / Keil / IAR / PlatformIO)
 .cproject
@@ -81,6 +91,9 @@ htmlcov/
 *.sr
 *.vcd
 *.csv.tmp
+*.sqlite*
+*.db-wal
+*.db-shm
 
 # ==============================================================================
 # Editor & OS Artifacts
