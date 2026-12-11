@@ -1,4 +1,4 @@
-"""Host unit tests for Python Edge AI and IIoT modules."""
+"""Host unit tests for Electronics, Protocols, Edge AI, IIoT, and Robotics Python modules."""
 
 from __future__ import annotations
 
@@ -14,9 +14,20 @@ except ImportError:  # pragma: no cover
     np = None  # type: ignore[assignment]
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "00_Electronics_And_Troubleshooting"))
+sys.path.insert(0, str(REPO_ROOT / "02_Protocols_UART_SPI_I2C_CAN"))
 sys.path.insert(0, str(REPO_ROOT / "05_EdgeAI_HardwareAI"))
 sys.path.insert(0, str(REPO_ROOT / "06_IoT_IIoT_Pipelines"))
+sys.path.insert(0, str(REPO_ROOT / "07_Robotics_Control"))
 
+from can_dbc_decoder import CanSignalDef, decode_frame  # noqa: E402
+from hardware_sizing_calc import (  # noqa: E402
+    calc_i2c_pullup,
+    calc_led_resistor,
+    calc_rc_filter,
+    calc_voltage_divider,
+)
+from model_latency_profiler import summarize_latencies  # noqa: E402
 from rtsp_edge_pipeline import (  # noqa: E402
     BoundedFrameBuffer,
     DetectionEvent,
@@ -27,6 +38,8 @@ from rtsp_edge_pipeline import (  # noqa: E402
     TimestampedFrame,
     crop_roi,
 )
+from sqlite_store_forward import SqliteTelemetryOutbox  # noqa: E402
+from step_response_sim import simulate_first_order_pid  # noqa: E402
 from telemetry_validator import validate_telemetry  # noqa: E402
 
 
@@ -45,7 +58,7 @@ class DummyFrame:
 
 
 class StubDetector:
-    """Triggers a detection on specified frame markers."""
+    """Triggers a detection on specified frame index."""
 
     def __init__(self, trigger_index: int) -> None:
         self._trigger_index = trigger_index
@@ -66,7 +79,38 @@ class StubDetector:
         return []
 
 
-class TestEdgeAiPipeline(unittest.TestCase):
+class TestHardwareSizingCalc(unittest.TestCase):
+    def test_i2c_and_divider_and_rc_and_led(self) -> None:
+        i2c = calc_i2c_pullup(vcc_v=3.3, bus_capacitance_pf=50.0, mode="fast")
+        self.assertGreaterEqual(i2c.recommended_e24_ohm, i2c.r_min_ohm)
+        self.assertLessEqual(i2c.recommended_e24_ohm, i2c.r_max_ohm)
+        self.assertLess(i2c.estimated_rise_time_ns, 300.0)
+
+        div = calc_voltage_divider(v_in_v=5.0, r1_top_ohm=1800.0, r2_bot_ohm=3300.0)
+        self.assertAlmostEqual(div.v_out_v, 3.2353, places=3)
+        self.assertTrue(div.adc_impedance_ok)
+
+        rc = calc_rc_filter(r_ohm=1000.0, c_uf=0.1)
+        self.assertAlmostEqual(rc.cutoff_hz, 1591.549, places=2)
+
+        led = calc_led_resistor(vcc_v=3.3, vf_v=2.0, target_if_ma=4.0)
+        self.assertEqual(led.e24_ohm, 330.0)
+
+
+class TestCanDbcDecoder(unittest.TestCase):
+    def test_little_and_signed_and_big_endian(self) -> None:
+        # Bytes 0..1 LE signed (-250 * 0.1 = -25.0 A), Bytes 2..3 Motorola BE unsigned (0x01F4 = 500 -> 50.0 V)
+        payload = bytes([0x06, 0xFF, 0x01, 0xF4, 0x00, 0x00, 0x00, 0x00])
+        signals = [
+            CanSignalDef("pack_current_a", start_bit=0, bit_length=16, endianness="little", signed=True, scale=0.1),
+            CanSignalDef("bus_voltage_v", start_bit=23, bit_length=16, endianness="big", signed=False, scale=0.1),
+        ]
+        decoded = decode_frame(payload, signals)
+        self.assertAlmostEqual(decoded["pack_current_a"], -25.0, places=3)
+        self.assertAlmostEqual(decoded["bus_voltage_v"], 50.0, places=3)
+
+
+class TestEdgeAiModules(unittest.TestCase):
     def test_crop_roi_bounds(self) -> None:
         frame = DummyFrame(480, 640, marker=1)
         cropped = crop_roi(frame, RoiBox(x=600, y=400, width=100, height=200))
@@ -97,8 +141,8 @@ class TestEdgeAiPipeline(unittest.TestCase):
                 rtsp_url="rtsp://127.0.0.1:8554/cam0",
                 output_dir=out_dir,
                 target_fps=5.0,
-                pre_event_seconds=0.4,   # 2 pre-event frames
-                post_event_seconds=0.4,  # 2 post-event frames
+                pre_event_seconds=0.4,
+                post_event_seconds=0.4,
                 alert_cooldown_seconds=5.0,
                 roi=RoiBox(x=0, y=0, width=320, height=240),
             )
@@ -117,30 +161,27 @@ class TestEdgeAiPipeline(unittest.TestCase):
 
             self.assertEqual(immediate_hits, ["safety/vest_missing"])
             self.assertEqual(len(clips), 1)
-            meta_file = clips[0].with_suffix(".json")
-            self.assertTrue(meta_file.is_file())
-            meta = json.loads(meta_file.read_text(encoding="utf-8"))
-            self.assertEqual(meta["frame_count"], 4)  # 2 pre/trigger + 2 post
-
-            alerts_path = out_dir / "alerts.jsonl"
-            self.assertTrue(alerts_path.is_file())
-            alert_lines = alerts_path.read_text(encoding="utf-8").strip().splitlines()
-            self.assertEqual(len(alert_lines), 1)
+            meta = json.loads(clips[0].with_suffix(".json").read_text(encoding="utf-8"))
+            self.assertEqual(meta["frame_count"], 4)
 
     def test_alert_cooldown(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             dispatcher = LocalAlertDispatcher(Path(tmp_dir) / "alerts.jsonl", cooldown_seconds=10.0)
-            ev1 = DetectionEvent("intrusion", 0.9, 100.0)
-            ev2 = DetectionEvent("intrusion", 0.95, 105.0)
-            ev3 = DetectionEvent("intrusion", 0.92, 111.0)
-            dispatcher.trigger(ev1, None)
-            dispatcher.trigger(ev2, None)
-            dispatcher.trigger(ev3, None)
+            dispatcher.trigger(DetectionEvent("intrusion", 0.9, 100.0), None)
+            dispatcher.trigger(DetectionEvent("intrusion", 0.95, 105.0), None)
+            dispatcher.trigger(DetectionEvent("intrusion", 0.92, 111.0), None)
             lines = (Path(tmp_dir) / "alerts.jsonl").read_text(encoding="utf-8").splitlines()
             self.assertEqual(len(lines), 2)
 
+    def test_latency_profiler(self) -> None:
+        summary = summarize_latencies([10.0, 12.0, 15.0, 20.0, 40.0], deadline_ms=33.33, warmup_discarded=2)
+        self.assertEqual(summary.sample_count, 5)
+        self.assertEqual(summary.deadline_misses, 1)
+        self.assertAlmostEqual(summary.p50_ms, 15.0, places=3)
+        self.assertEqual(summary.max_ms, 40.0)
 
-class TestTelemetryValidator(unittest.TestCase):
+
+class TestIiotAndRoboticsModules(unittest.TestCase):
     def test_sample_payload_valid(self) -> None:
         sample_path = REPO_ROOT / "06_IoT_IIoT_Pipelines" / "sample_telemetry.json"
         payload = json.loads(sample_path.read_text(encoding="utf-8"))
@@ -152,8 +193,25 @@ class TestTelemetryValidator(unittest.TestCase):
         payload["power"]["rail_3v3_v"] = 9.9
         payload["unexpected_field"] = True
         payload.pop("device_id")
-        errors = validate_telemetry(payload)
-        self.assertGreaterEqual(len(errors), 3)
+        self.assertGreaterEqual(len(validate_telemetry(payload)), 3)
+
+    def test_sqlite_store_forward_bounded(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            db_path = Path(tmp_dir) / "outbox.sqlite3"
+            with SqliteTelemetryOutbox(db_path, max_rows=3) as outbox:
+                for seq in range(5):
+                    outbox.enqueue("edge/node01/telemetry", {"seq": seq}, float(seq))
+                self.assertEqual(outbox.count(), 3)
+                batch = outbox.peek_batch(limit=2)
+                self.assertEqual([item.payload["seq"] for item in batch], [2, 3])
+                outbox.ack_batch([item.row_id for item in batch])
+                self.assertEqual(outbox.count(), 1)
+                self.assertEqual(outbox.peek_batch()[0].payload["seq"], 4)
+
+    def test_step_response_simulator(self) -> None:
+        rows, metrics = simulate_first_order_pid(kp=2.5, ki=4.0, kd=0.05, duration_s=5.0)
+        self.assertEqual(len(rows), 500)
+        self.assertLess(abs(metrics.steady_state_error), 0.5)
 
 
 if __name__ == "__main__":

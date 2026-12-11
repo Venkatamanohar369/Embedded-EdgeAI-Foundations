@@ -1,6 +1,6 @@
 /**
  * @file test_embedded_c.c
- * @brief Host unit tests for bare-metal, protocol, RTOS, and PID C modules.
+ * @brief Host unit tests for bare-metal, protocol, RTOS, and robotics C modules.
  */
 
 #include <assert.h>
@@ -11,9 +11,14 @@
 
 #include "reg_utils.h"
 #include "ring_buffer.h"
+#include "hal_gpio_uart.h"
+#include "crc32_hw_sw.h"
 #include "frame_parser.h"
+#include "i2c_bus_recovery.h"
 #include "rtos_task_monitor.h"
+#include "fixed_block_pool.h"
 #include "pid_controller.h"
+#include "quad_encoder_estimator.h"
 
 static void test_reg_utils(void) {
     uint32_t fake_reg = 0x12345678U;
@@ -80,6 +85,56 @@ static void test_ring_buffer(void) {
     assert(ring_buffer_pop(&rb, &byte) == RB_ERR_EMPTY);
 }
 
+static void test_hal_gpio_uart(void) {
+    mmio_gpio_t gpio = {0};
+    assert(!hal_gpio_config_pin(&gpio, 16U, GPIO_MODE_OUTPUT, GPIO_PULL_NONE));
+    assert(hal_gpio_config_pin(&gpio, 5U, GPIO_MODE_OUTPUT, GPIO_PULL_UP));
+    assert(FIELD_GET32(gpio.MODER, 10U, 2U) == GPIO_MODE_OUTPUT);
+    assert(FIELD_GET32(gpio.PUPDR, 10U, 2U) == GPIO_PULL_UP);
+
+    hal_gpio_write_pin(&gpio, 5U, true);
+    assert(gpio.BSRR == BIT32(5U));
+    hal_gpio_write_pin(&gpio, 5U, false);
+    assert(gpio.BSRR == BIT32(21U));
+
+    gpio.IDR = BIT32(13U);
+    assert(hal_gpio_read_pin(&gpio, 13U));
+    assert(!hal_gpio_read_pin(&gpio, 12U));
+
+    mmio_uart_t uart = {0};
+    assert(hal_uart_init(&uart, 16000000U, 115200U));
+    assert(uart.BRR == 139U);
+    assert(REG_TEST_ALL_BITS(uart.CR1, BIT32(HAL_UART_CR1_UE_BIT) | BIT32(HAL_UART_CR1_TE_BIT) | BIT32(HAL_UART_CR1_RE_BIT)));
+
+    /* TXE=0 times out deterministically */
+    assert(!hal_uart_write_byte(&uart, 0x55U, 5U));
+
+    /* TXE=1 sends byte */
+    uart.SR = BIT32(HAL_UART_SR_TXE_BIT);
+    assert(hal_uart_write_byte(&uart, 0xA5U, 5U));
+    assert(uart.DR == 0xA5U);
+
+    /* RXNE=1 reads byte */
+    uint8_t rx_byte = 0U;
+    assert(!hal_uart_read_byte(&uart, &rx_byte));
+    uart.SR |= BIT32(HAL_UART_SR_RXNE_BIT);
+    uart.DR = 0x3CU;
+    assert(hal_uart_read_byte(&uart, &rx_byte));
+    assert(rx_byte == 0x3CU);
+}
+
+static void test_crc32_and_crc16(void) {
+    /* Standard IEEE 802.3 CRC-32 and CRC-16/CCITT-FALSE check vector: "123456789" */
+    const uint8_t vec[9] = {'1', '2', '3', '4', '5', '6', '7', '8', '9'};
+    assert(crc32_ieee_compute(vec, 9U) == 0xCBF43926U);
+    assert(crc16_ccitt_compute(vec, 9U) == 0x29B1U);
+
+    /* Incremental update across two chunks matches one-shot computation */
+    uint32_t acc = crc32_ieee_update(0xFFFFFFFFU, vec, 4U);
+    acc = crc32_ieee_update(acc, &vec[4], 5U);
+    assert((~acc) == 0xCBF43926U);
+}
+
 static void test_frame_parser(void) {
     frame_parser_t parser;
     frame_parser_init(&parser);
@@ -90,7 +145,6 @@ static void test_frame_parser(void) {
         payload[i] = (uint8_t)(i ^ 0x5AU);
     }
 
-    /* Full 64-byte CAN-FD sized payload encode & decode with 0xAA sync glitch prefix */
     const size_t n = frame_encode(0x18DAF110U, payload, 64U, wire, sizeof(wire));
     assert(n == FRAME_MAX_WIRE_LEN);
 
@@ -112,7 +166,6 @@ static void test_frame_parser(void) {
     assert(parser.stats.frames_ok == 1U);
     assert(parser.stats.framing_errors == 1U);
 
-    /* Zero-length payload frame */
     const size_t n0 = frame_encode(0x123U, NULL, 0U, wire, sizeof(wire));
     assert(n0 == (size_t)FRAME_HEADER_LEN + (size_t)FRAME_CRC_LEN);
     for (size_t i = 0U; i < n0; ++i) {
@@ -122,7 +175,6 @@ static void test_frame_parser(void) {
     assert(out.frame_id == 0x123U);
     assert(out.length == 0U);
 
-    /* Corrupted CRC detection */
     wire[n0 - 1U] ^= 0xFFU;
     for (size_t i = 0U; i < n0; ++i) {
         st = frame_parser_feed_byte(&parser, wire[i], &out);
@@ -130,7 +182,6 @@ static void test_frame_parser(void) {
     assert(st == FP_ERR_BAD_CRC);
     assert(parser.stats.crc_errors == 1U);
 
-    /* Idle-line reset mid-frame */
     assert(frame_parser_feed_byte(&parser, FRAME_SOF0, &out) == FP_INCOMPLETE);
     assert(frame_parser_feed_byte(&parser, FRAME_SOF1, &out) == FP_INCOMPLETE);
     frame_parser_reset(&parser);
@@ -138,30 +189,62 @@ static void test_frame_parser(void) {
     assert(parser.stats.idle_resets == 1U);
 }
 
-static void test_pid_controller(void) {
-    pid_controller_t pid;
-    const pid_config_t bad_cfg = {1.0f, 0.0f, 0.0f, 0.0f, 0.01f, -10.0f, 10.0f};
-    assert(pid_init(&pid, &bad_cfg) == PID_ERR_INVALID_ARG);
+typedef struct {
+    bool scl_high;
+    bool sda_driven_high;
+    uint8_t stuck_cycles_remaining;
+    bool stop_seen;
+} fake_i2c_bus_t;
 
-    /* Test ki == 0 with positive out_min (unidirectional ESC) does not jump integrator */
-    const pid_config_t pd_esc_cfg = {2.0f, 0.0f, 0.1f, 0.01f, 0.02f, 10.0f, 100.0f};
-    assert(pid_init(&pid, &pd_esc_cfg) == PID_OK);
-    float cmd = 0.0f;
-    assert(pid_update(&pid, 50.0f, 50.0f, &cmd) == PID_OK);
-    assert(fabsf(pid.integrator) < 1e-6f);
-    assert(fabsf(cmd - 10.0f) < 1e-5f);
-
-    /* Closed-loop 1st-order plant convergence + anti-windup */
-    const pid_config_t loop_cfg = {2.5f, 4.0f, 0.05f, 0.01f, 0.02f, -100.0f, 100.0f};
-    assert(pid_init(&pid, &loop_cfg) == PID_OK);
-    float plant = 0.0f;
-    const float setpoint = 40.0f;
-    for (int step = 0; step < 500; ++step) {
-        assert(pid_update(&pid, setpoint, plant, &cmd) == PID_OK);
-        assert((cmd >= -100.0f) && (cmd <= 100.0f));
-        plant += 0.01f * (-plant + cmd);
+static void mock_set_scl(bool high, void *ctx) {
+    fake_i2c_bus_t *bus = (fake_i2c_bus_t *)ctx;
+    if (!bus->scl_high && high && (bus->stuck_cycles_remaining > 0U)) {
+        bus->stuck_cycles_remaining--;
     }
-    assert(fabsf(setpoint - plant) < 0.5f);
+    bus->scl_high = high;
+}
+
+static void mock_set_sda(bool high, void *ctx) {
+    fake_i2c_bus_t *bus = (fake_i2c_bus_t *)ctx;
+    if (bus->scl_high && !bus->sda_driven_high && high && (bus->stuck_cycles_remaining == 0U)) {
+        bus->stop_seen = true;
+    }
+    bus->sda_driven_high = high;
+}
+
+static bool mock_read_sda(void *ctx) {
+    const fake_i2c_bus_t *bus = (const fake_i2c_bus_t *)ctx;
+    return bus->sda_driven_high && (bus->stuck_cycles_remaining == 0U);
+}
+
+static void mock_delay(void *ctx) {
+    (void)ctx;
+}
+
+static void test_i2c_bus_recovery(void) {
+    /* SCL starts idle-HIGH while a slave holds SDA LOW for 4 rising SCL edges. */
+    fake_i2c_bus_t bus = {true, false, 4U, false};
+    const i2c_gpio_ops_t ops = {
+        mock_set_scl,
+        mock_set_sda,
+        mock_read_sda,
+        mock_delay,
+        &bus
+    };
+
+    uint8_t clocks = 0U;
+    assert(i2c_recover_bus(&ops, &clocks) == I2C_REC_OK_RECOVERED);
+    assert(clocks == 4U);
+    assert(bus.stop_seen);
+
+    /* Already idle returns immediately with 0 clocks */
+    assert(i2c_recover_bus(&ops, &clocks) == I2C_REC_OK_ALREADY_IDLE);
+    assert(clocks == 0U);
+
+    /* Permanently shorted SDA fails after 9 clocks */
+    bus.stuck_cycles_remaining = 99U;
+    assert(i2c_recover_bus(&ops, &clocks) == I2C_REC_ERR_STUCK_LOW);
+    assert(clocks == 9U);
 }
 
 static void test_rtos_task_monitor(void) {
@@ -185,16 +268,91 @@ static void test_rtos_task_monitor(void) {
     assert(records[ctrl_id].deadline_misses == 1U);
     assert(rtos_monitor_total_misses(&mon) == 1U);
     assert(fabsf(rtos_monitor_stack_peak_pct(&mon, ctrl_id) - 50.0f) < 0.01f);
-    /* (600 / 1000 + 1000 / 10000) * 100 = 70% */
     assert(fabsf(rtos_monitor_wcet_utilization_pct(&mon) - 70.0f) < 0.01f);
+}
+
+static void test_fixed_block_pool(void) {
+    static uint8_t backing[256] __attribute__((aligned(16)));
+    fixed_block_pool_t pool;
+
+    assert(fbp_init(&pool, backing, sizeof(backing), 24U, 4U) == FBP_OK);
+    assert(fbp_free_count(&pool) == 4U);
+
+    void *b0 = fbp_alloc(&pool);
+    void *b1 = fbp_alloc(&pool);
+    void *b2 = fbp_alloc(&pool);
+    void *b3 = fbp_alloc(&pool);
+    assert((b0 != NULL) && (b1 != NULL) && (b2 != NULL) && (b3 != NULL));
+    assert(fbp_alloc(&pool) == NULL);
+    assert(fbp_min_free_watermark(&pool) == 0U);
+
+    /* Unaligned or out-of-range pointer rejected */
+    assert(fbp_free(&pool, (uint8_t *)b0 + 1U) == FBP_ERR_INVALID_ARG);
+    assert(fbp_free(&pool, &pool) == FBP_ERR_INVALID_ARG);
+
+    assert(fbp_free(&pool, b1) == FBP_OK);
+    assert(fbp_free(&pool, b3) == FBP_OK);
+    assert(fbp_free_count(&pool) == 2U);
+    assert(fbp_alloc(&pool) == b3);
+}
+
+static void test_pid_controller(void) {
+    pid_controller_t pid;
+    const pid_config_t bad_cfg = {1.0f, 0.0f, 0.0f, 0.0f, 0.01f, -10.0f, 10.0f};
+    assert(pid_init(&pid, &bad_cfg) == PID_ERR_INVALID_ARG);
+
+    const pid_config_t pd_esc_cfg = {2.0f, 0.0f, 0.1f, 0.01f, 0.02f, 10.0f, 100.0f};
+    assert(pid_init(&pid, &pd_esc_cfg) == PID_OK);
+    float cmd = 0.0f;
+    assert(pid_update(&pid, 50.0f, 50.0f, &cmd) == PID_OK);
+    assert(fabsf(pid.integrator) < 1e-6f);
+    assert(fabsf(cmd - 10.0f) < 1e-5f);
+
+    const pid_config_t loop_cfg = {2.5f, 4.0f, 0.05f, 0.01f, 0.02f, -100.0f, 100.0f};
+    assert(pid_init(&pid, &loop_cfg) == PID_OK);
+    float plant = 0.0f;
+    const float setpoint = 40.0f;
+    for (int step = 0; step < 500; ++step) {
+        assert(pid_update(&pid, setpoint, plant, &cmd) == PID_OK);
+        assert((cmd >= -100.0f) && (cmd <= 100.0f));
+        plant += 0.01f * (-plant + cmd);
+    }
+    assert(fabsf(setpoint - plant) < 0.5f);
+}
+
+static void test_quad_encoder_estimator(void) {
+    quad_enc_t enc;
+    const quad_enc_config_t cfg = {
+        .counts_per_rev = 4000U,
+        .counter_mask = 0xFFFFU,
+        .dt_s = 0.01f,
+        .vel_lpf_tau_s = 0.0f
+    };
+
+    /* Forward wrap across 16-bit timer boundary: 65500 -> 64 (+100 counts in 10ms = 150 RPM) */
+    assert(quad_enc_init(&enc, &cfg, 65500U));
+    assert(quad_enc_update(&enc, 64U));
+    assert(enc.total_counts == 100);
+    assert(fabsf(enc.velocity_rpm - 150.0f) < 0.01f);
+
+    /* Reverse wrap across 16-bit boundary: 64 -> 65400 (-200 counts = -300 RPM) */
+    assert(quad_enc_update(&enc, 65400U));
+    assert(enc.total_counts == -100);
+    assert(fabsf(enc.velocity_rpm - (-300.0f)) < 0.01f);
+    assert(fabs(quad_enc_revolutions(&enc) - (-0.025)) < 1e-6);
 }
 
 int main(void) {
     test_reg_utils();
     test_ring_buffer();
+    test_hal_gpio_uart();
+    test_crc32_and_crc16();
     test_frame_parser();
-    test_pid_controller();
+    test_i2c_bus_recovery();
     test_rtos_task_monitor();
-    printf("ALL C UNIT TESTS PASSED (5/5 suites)\n");
+    test_fixed_block_pool();
+    test_pid_controller();
+    test_quad_encoder_estimator();
+    printf("ALL C UNIT TESTS PASSED (10/10 suites)\n");
     return 0;
 }
