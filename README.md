@@ -45,23 +45,24 @@ Embedded-EdgeAI-Foundations/
 ├── 06_IoT_IIoT_Pipelines/                # Telemetry JSON schemas and edge-to-broker pipelines
 ├── 07_Robotics_Control/                  # Discrete control loops, filters, and actuator drivers
 ├── tests/                                # Host C11 and Python unit test suites
+├── .github/workflows/ci.yml              # GitHub Actions CI (ASan/UBSan, Cortex-M4, Python)
 ├── Makefile                              # Cross-module build and host test entrypoint
-└── docs/                                 # Simulation workflows, lab logs, and reference notes
+└── docs/                                 # Simulation workflows, Wokwi starter, and lab logs
 ```
 
 ---
 
 ## Key Modules Implemented
 
-- **Electronics & Bench Diagnostics:** [`00_Electronics_And_Troubleshooting/COMPONENTS_AND_DEBUGGING.md`](./00_Electronics_And_Troubleshooting/COMPONENTS_AND_DEBUGGING.md) — Component selection formulas, I2C pull-up sizing, MOSFET gate-drive checks, power-rail sequencing, and logic analyzer checklists.
-- **Bare-Metal Register Utilities:** [`01_BareMetal_C_STM32/inc/reg_utils.h`](./01_BareMetal_C_STM32/inc/reg_utils.h) — Type-safe `volatile` MMIO access macros and atomic-friendly bitfield manipulation helpers.
-- **Deterministic Ring Buffer:** [`01_BareMetal_C_STM32/inc/ring_buffer.h`](./01_BareMetal_C_STM32/inc/ring_buffer.h) & [`01_BareMetal_C_STM32/src/ring_buffer.c`](./01_BareMetal_C_STM32/src/ring_buffer.c) — Power-of-two caller-allocated FIFO with single-producer/single-consumer ISR safety.
-- **Protocol Frame Parser:** [`02_Protocols_UART_SPI_I2C_CAN/frame_parser.h`](./02_Protocols_UART_SPI_I2C_CAN/frame_parser.h) & [`frame_parser.c`](./02_Protocols_UART_SPI_I2C_CAN/frame_parser.c) — Finite-state machine decoder with SOF synchronization, idle-line reset, length bounds checking, and CRC-16-CCITT verification.
-- **RTOS Task Monitor:** [`03_RTOS_RealTime/rtos_task_monitor.h`](./03_RTOS_RealTime/rtos_task_monitor.h) & [`rtos_task_monitor.c`](./03_RTOS_RealTime/rtos_task_monitor.c) — Static WCET/BCET, deadline-miss, RMA CPU utilization, and stack headroom tracker.
-- **Embedded Linux Drivers:** [`04_Embedded_Linux_Drivers/edge_sensor_overlay.dts`](./04_Embedded_Linux_Drivers/edge_sensor_overlay.dts) & [`linux_gpio_events.c`](./04_Embedded_Linux_Drivers/linux_gpio_events.c) — Device Tree overlay for SPI/IRQ binding and modern Linux GPIO v2 chardev `poll()` monitor.
-- **Edge AI RTSP Pipeline:** [`05_EdgeAI_HardwareAI/rtsp_edge_pipeline.py`](./05_EdgeAI_HardwareAI/rtsp_edge_pipeline.py) — Resilient RTSP ingestion, ROI cropping, rolling pre-event frame buffer, timestamped MP4 clipping, and local alert dispatch.
-- **IIoT & Robotics Foundations:** [`06_IoT_IIoT_Pipelines/telemetry_schema.json`](./06_IoT_IIoT_Pipelines/telemetry_schema.json) + [`telemetry_validator.py`](./06_IoT_IIoT_Pipelines/telemetry_validator.py), and [`07_Robotics_Control/pid_controller.h`](./07_Robotics_Control/pid_controller.h) + [`pid_controller.c`](./07_Robotics_Control/pid_controller.c) (discrete PID with derivative-on-measurement, conditional-integration anti-windup, and low-pass derivative filter).
-- **Simulation & Lab Log:** [`docs/LAB_LOG.md`](./docs/LAB_LOG.md) — Wokwi simulation workflow and structured build/troubleshooting log.
+- **Electronics & Bench Diagnostics:** [`00_Electronics_And_Troubleshooting/COMPONENTS_AND_DEBUGGING.md`](./00_Electronics_And_Troubleshooting/COMPONENTS_AND_DEBUGGING.md) + [`hardware_sizing_calc.py`](./00_Electronics_And_Troubleshooting/hardware_sizing_calc.py) — Component sizing math, E24 pull-up/divider/RC/LED calculator, power-rail sequencing, and logic analyzer checklists.
+- **Bare-Metal STM32 Foundations:** [`reg_utils.h`](./01_BareMetal_C_STM32/inc/reg_utils.h), [`ring_buffer.h/.c`](./01_BareMetal_C_STM32/inc/ring_buffer.h), [`hal_gpio_uart.h/.c`](./01_BareMetal_C_STM32/inc/hal_gpio_uart.h), [`crc32_hw_sw.h/.c`](./01_BareMetal_C_STM32/inc/crc32_hw_sw.h), and [`stm32f4_minimal.ld`](./01_BareMetal_C_STM32/stm32f4_minimal.ld) — Zero-heap linker script, testable MMIO GPIO/UART HAL, SPSC FIFO, and IEEE CRC-32/CRC-16.
+- **Protocols (UART / I2C / CAN):** [`frame_parser.h/.c`](./02_Protocols_UART_SPI_I2C_CAN/frame_parser.h), [`i2c_bus_recovery.h/.c`](./02_Protocols_UART_SPI_I2C_CAN/i2c_bus_recovery.h), and [`can_dbc_decoder.py`](./02_Protocols_UART_SPI_I2C_CAN/can_dbc_decoder.py) — SOF+CRC-16 FSM parser, 9-clock stuck-SDA recovery, and DBC Intel/Motorola signal unpacking.
+- **RTOS Real-Time:** [`rtos_task_monitor.h/.c`](./03_RTOS_RealTime/rtos_task_monitor.h) & [`fixed_block_pool.h/.c`](./03_RTOS_RealTime/fixed_block_pool.h) — Static WCET/deadline/stack monitor and $O(1)$ fragmentation-free slab memory pool.
+- **Embedded Linux Drivers:** [`edge_sensor_overlay.dts`](./04_Embedded_Linux_Drivers/edge_sensor_overlay.dts), [`linux_gpio_events.c`](./04_Embedded_Linux_Drivers/linux_gpio_events.c), and [`edge_kthread_chardev.c`](./04_Embedded_Linux_Drivers/edge_kthread_chardev.c) — Device Tree overlay, GPIO v2 chardev `poll()` monitor, and `miscdevice` kernel module scaffold.
+- **Edge AI & Profiling:** [`rtsp_edge_pipeline.py`](./05_EdgeAI_HardwareAI/rtsp_edge_pipeline.py) & [`model_latency_profiler.py`](./05_EdgeAI_HardwareAI/model_latency_profiler.py) — Resilient RTSP ROI clipping, cooldown alert dispatch, and p50/p95/p99 tail-latency profiler.
+- **IIoT Pipelines:** [`telemetry_schema.json`](./06_IoT_IIoT_Pipelines/telemetry_schema.json), [`telemetry_validator.py`](./06_IoT_IIoT_Pipelines/telemetry_validator.py), and [`sqlite_store_forward.py`](./06_IoT_IIoT_Pipelines/sqlite_store_forward.py) — Strict Draft 2020-12 payload validation and bounded SQLite WAL outbox.
+- **Robotics Control:** [`pid_controller.h/.c`](./07_Robotics_Control/pid_controller.h), [`quad_encoder_estimator.h/.c`](./07_Robotics_Control/quad_encoder_estimator.h), and [`step_response_sim.py`](./07_Robotics_Control/step_response_sim.py) — Anti-windup PID, timer-wrap-safe quadrature RPM estimator, and HIL step simulator.
+- **Standards, Wokwi & Lab Log:** [`docs/ARCHITECTURE_AND_STANDARDS.md`](./docs/ARCHITECTURE_AND_STANDARDS.md), [`docs/WOKWI_STARTER/`](./docs/WOKWI_STARTER/), and [`docs/LAB_LOG.md`](./docs/LAB_LOG.md).
 
 ---
 
@@ -78,8 +79,11 @@ Or run directly without `make`:
 ```bash
 gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -O2 \
   -I01_BareMetal_C_STM32/inc -I02_Protocols_UART_SPI_I2C_CAN -I03_RTOS_RealTime -I07_Robotics_Control \
-  01_BareMetal_C_STM32/src/ring_buffer.c 02_Protocols_UART_SPI_I2C_CAN/frame_parser.c \
-  03_RTOS_RealTime/rtos_task_monitor.c 07_Robotics_Control/pid_controller.c tests/test_embedded_c.c \
+  01_BareMetal_C_STM32/src/ring_buffer.c 01_BareMetal_C_STM32/src/hal_gpio_uart.c \
+  01_BareMetal_C_STM32/src/crc32_hw_sw.c 02_Protocols_UART_SPI_I2C_CAN/frame_parser.c \
+  02_Protocols_UART_SPI_I2C_CAN/i2c_bus_recovery.c 03_RTOS_RealTime/rtos_task_monitor.c \
+  03_RTOS_RealTime/fixed_block_pool.c 07_Robotics_Control/pid_controller.c \
+  07_Robotics_Control/quad_encoder_estimator.c tests/test_embedded_c.c \
   -lm -o build/test_embedded_c && ./build/test_embedded_c
 
 python -B -m unittest discover -s tests -p "test_*.py" -v
