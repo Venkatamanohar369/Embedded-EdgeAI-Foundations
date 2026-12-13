@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -15,7 +18,9 @@ from pcb_design_calc import (  # noqa: E402
     calc_microstrip_impedance,
     calc_trace_width,
     calc_via_current,
+    main as calc_main,
 )
+from pcb_drc_audit import audit_board_spec, main as audit_main  # noqa: E402
 
 
 class TestPcbDesignCalc(unittest.TestCase):
@@ -69,3 +74,53 @@ class TestPcbDesignCalc(unittest.TestCase):
         self.assertEqual(dec.local_100nf_count, 5)
         self.assertEqual(dec.local_10nf_rf_count, 2)
         self.assertEqual(dec.bulk_10uf_count, 1)
+
+
+    def test_cli_json_output(self) -> None:
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = calc_main(["trace", "--current", "1.5", "--length-mm", "30"])
+        self.assertEqual(rc, 0)
+        payload = json.loads(buf.getvalue())
+        self.assertIn("required_width_mm", payload)
+        self.assertGreater(payload["required_width_mm"], 0.0)
+
+
+class TestPcbDrcAudit(unittest.TestCase):
+    def test_sample_board_passes_beginner_and_standard_profiles(self) -> None:
+        spec_path = REPO_ROOT / "08_PCB_Design_Fundamentals" / "sample_board_spec.json"
+        spec = json.loads(spec_path.read_text(encoding="utf-8"))
+
+        for profile in ("beginner_safe_2layer", "standard_2layer", "standard_4layer"):
+            res = audit_board_spec(spec, profile_name=profile)
+            self.assertTrue(res.passed, f"Expected {profile} to pass, got {res.violations}")
+            self.assertEqual(res.violations, ())
+            self.assertEqual(res.warnings, ())
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = audit_main([str(spec_path), "--profile", "beginner_safe_2layer"])
+        self.assertEqual(rc, 0)
+        self.assertTrue(json.loads(buf.getvalue())["passed"])
+
+    def test_drc_violations_and_warnings_detected(self) -> None:
+        bad_spec = {
+            "board_name": "faulty_rev0",
+            "layers": 4,
+            "board_thickness_mm": 2.0,
+            "min_trace_width_mm": 0.10,
+            "min_trace_clearance_mm": 0.10,
+            "min_via_drill_mm": 0.20,
+            "min_via_diameter_mm": 0.30,
+            "min_edge_clearance_mm": 0.15,
+            "min_silkscreen_width_mm": 0.10,
+            "min_silkscreen_height_mm": 0.50,
+            "unrouted_nets": 2,
+            "erc_errors": 1,
+            "has_solid_ground_plane": False,
+            "silkscreen_clipped_off_pads": False,
+        }
+        res = audit_board_spec(bad_spec, profile_name="beginner_safe_2layer")
+        self.assertFalse(res.passed)
+        self.assertGreaterEqual(len(res.violations), 8)
+        self.assertEqual(len(res.warnings), 2)
