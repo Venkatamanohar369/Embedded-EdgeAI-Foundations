@@ -124,3 +124,77 @@ def calc_via_current(
         aspect_ratio=round(aspect, 2),
         aspect_ratio_ok=(aspect <= max_aspect_ratio),
     )
+
+
+# IPC-2221 Table 6-1 conductor spacing brackets: (max_voltage_v, spacing_mm)
+_IPC2221_CLEARANCE_TABLE: dict[str, tuple[tuple[float, float], ...]] = {
+    "internal": (
+        (100.0, 0.10),
+        (300.0, 0.20),
+        (500.0, 0.25),
+    ),
+    "external_bare": (
+        (30.0, 0.10),
+        (150.0, 0.60),
+        (300.0, 1.25),
+        (500.0, 2.50),
+    ),
+    "external_coated": (
+        (30.0, 0.05),
+        (100.0, 0.13),
+        (300.0, 0.40),
+        (500.0, 0.80),
+    ),
+}
+
+_IPC2221_ABOVE_500V_SLOPE_MM_PER_V: dict[str, float] = {
+    "internal": 0.0025,
+    "external_bare": 0.0050,
+    "external_coated": 0.00305,
+}
+
+
+@dataclass(frozen=True)
+class ClearanceResult:
+    """Result of an IPC-2221 peak-voltage clearance calculation."""
+
+    ipc2221_min_mm: float
+    recommended_beginner_mm: float
+    surface: str
+    high_voltage_warning: bool
+
+
+def calc_clearance(
+    peak_voltage_v: float,
+    surface: str = "external_coated",
+    fab_min_clearance_mm: float = 0.15,
+) -> ClearanceResult:
+    """Estimate IPC-2221 conductor-to-conductor clearance for a peak voltage."""
+    if not math.isfinite(peak_voltage_v) or peak_voltage_v < 0.0:
+        raise ValueError(f"peak_voltage_v must be finite and >= 0 (got {peak_voltage_v}).")
+    _require_positive(fab_min_clearance_mm, "fab_min_clearance_mm")
+    if surface not in _IPC2221_CLEARANCE_TABLE:
+        raise ValueError(
+            f"Unsupported surface '{surface}'. Choose from {sorted(_IPC2221_CLEARANCE_TABLE)}."
+        )
+
+    brackets = _IPC2221_CLEARANCE_TABLE[surface]
+    ipc_mm: float | None = None
+    for max_v, spacing in brackets:
+        if peak_voltage_v <= max_v:
+            ipc_mm = spacing
+            break
+    if ipc_mm is None:
+        base_mm = brackets[-1][1]
+        slope = _IPC2221_ABOVE_500V_SLOPE_MM_PER_V[surface]
+        ipc_mm = base_mm + slope * (peak_voltage_v - 500.0)
+
+    margin_mm = ipc_mm * 1.25 if peak_voltage_v > 30.0 else ipc_mm
+    recommended = max(fab_min_clearance_mm, margin_mm)
+
+    return ClearanceResult(
+        ipc2221_min_mm=round(ipc_mm, 3),
+        recommended_beginner_mm=round(recommended, 3),
+        surface=surface,
+        high_voltage_warning=(peak_voltage_v >= 48.0),
+    )
