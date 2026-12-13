@@ -83,7 +83,7 @@ fbp_status_t fbp_free(fixed_block_pool_t *pool, void *ptr) {
         return FBP_ERR_INVALID_ARG;
     }
 
-    uint8_t *raw = (uint8_t *)ptr;
+    const uint8_t *raw = (const uint8_t *)ptr;
     if ((raw < pool->pool_start) || (raw >= pool->pool_end)) {
         return FBP_ERR_INVALID_ARG;
     }
