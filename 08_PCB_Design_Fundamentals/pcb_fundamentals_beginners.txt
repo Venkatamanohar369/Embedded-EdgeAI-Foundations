@@ -1,0 +1,101 @@
+================================================================================
+PCB DESIGN FUNDAMENTALS FOR BEGINNERS
+================================================================================
+A practical, ground-up guide to Printed Circuit Board (PCB) anatomy, schematic
+capture, footprint selection, component placement, routing, and manufacturing.
+
+--------------------------------------------------------------------------------
+1. WHAT IS A PCB? (ANATOMY & CORE LAYERS)
+--------------------------------------------------------------------------------
+A Printed Circuit Board (PCB) mechanically supports and electrically connects
+electronic components using conductive copper tracks etched from laminated
+copper sheets on a non-conductive insulating substrate.
+
+Core Physical & Logical Layers (from inside out):
+  1. Substrate (Core / Prepreg):
+     - Usually FR-4 (Flame Retardant fiberglass-epoxy laminate).
+     - Standard total board thickness: 1.6 mm (0.063 in).
+     - Dielectric constant (Er): ~4.2 to 4.6 for standard FR-4.
+
+  2. Copper Layers (Conductor):
+     - Measured by weight per square foot:
+       * 1 oz/ft^2 = 35 um (~1.4 mil) copper thickness (standard for 95% of boards).
+       * 2 oz/ft^2 = 70 um (~2.8 mil) copper thickness (high-current motor/power).
+     - 2-Layer PCB: Top Copper (F.Cu) + Bottom Copper (B.Cu).
+     - 4-Layer PCB: Top Signal + Solid Ground Plane (In1.Cu) + Power Plane
+       (In2.Cu) + Bottom Signal. Strongly preferred for MCUs > 16 MHz, USB,
+       SPI > 10 MHz, switching regulators, and mixed-signal sensor boards.
+
+  3. Solder Mask:
+     - Protective epoxy polymer coating (traditionally green, also matte black,
+       blue, red, white) covering copper traces to prevent accidental solder
+       bridges and oxidation.
+     - Left open ("solder mask opening") over component pads where solder joints
+       must form.
+
+  4. Silkscreen (Legend):
+     - Printed white/black ink on top of solder mask for human readability:
+       reference designators (R1, C4, U1), pin-1 dots, polarity (+ / -), test
+       point names (3V3, GND, SWDIO), board name, and revision number.
+
+  5. Surface Finish (Exposed Pad Coating):
+     - HASL (Hot Air Solder Leveling): Cheap, durable; leaded or lead-free.
+       Slightly uneven for ultra-fine-pitch QFNs.
+     - ENIG (Electroless Nickel Immersion Gold): Flat, oxidation-resistant, ideal
+       for fine-pitch QFN/BGA ICs and edge connectors.
+
+Key Geometric Elements:
+  - Pad: Exposed copper region where a component lead or pin is soldered
+    (Through-Hole THT pad with a plated hole, or Surface-Mount SMD flat pad).
+  - Trace (Track): Copper wire etched on a layer connecting pads together.
+  - Via: Plated drilled hole connecting copper traces between different layers:
+    * Through-hole via: Drills through all layers (cheapest, standard).
+    * Blind/Buried via: Connects outer-to-inner or inner-to-inner (expensive).
+    * Thermal via: Array of vias under an IC thermal pad (EP) to pull heat
+      into an internal or bottom ground plane.
+    * Stitching via: Connects top and bottom ground pours together to minimize
+      return-path inductance and EMI loops.
+  - Copper Pour / Plane: Large solid copper area connected to a net (almost
+    always GND, or a power rail like +3V3).
+  - Keepout / Courtyard: Non-routing / non-placement boundary ensuring parts do
+    not collide mechanically or violate board-edge / antenna clearance.
+
+--------------------------------------------------------------------------------
+2. END-TO-END PCB DESIGN WORKFLOW (7 STEPS)
+--------------------------------------------------------------------------------
+Never jump straight into layout. Every reliable board follows this sequence:
+
+  Step 1 - Requirements & Architecture:
+    Define input voltage, current budget per rail, interfaces (USB, UART, I2C,
+    SPI, CAN), operating environment, and mechanical envelope (mounting holes,
+    connector edges).
+
+  Step 2 - Component Selection & Schematic Capture:
+    Choose parts that are in stock and solderable (0603/0805 passives for hand
+    assembly), draw a clean hierarchical or functional schematic, assign power
+    flags, and run ERC (Electrical Rules Check).
+
+  Step 3 - Footprint Assignment & Verification:
+    Link every schematic symbol to its exact physical footprint from the IC
+    datasheet's "Package Outline / Recommended Land Pattern" section. Verify pin
+    numbering (especially diodes, MOSFETs, and polarized capacitors!).
+
+  Step 4 - Board Outline, Stackup & Design Rules Setup:
+    Import your manufacturer's (e.g., JLCPCB, PCBWay, OSH Park) minimum trace,
+    clearance, drill, and annular ring capabilities into the EDA Design Rules
+    BEFORE placing or routing anything.
+
+  Step 5 - Mechanical & Functional Component Placement:
+    Lock connectors, mounting holes, buttons, and LEDs first; then place the
+    MCU, crystal, decoupling capacitors, and switching power stage tightly by
+    functional block.
+
+  Step 6 - Power, Ground & Signal Routing + DRC:
+    Route critical signals first (differential pairs, clocks, short decoupling
+    loops), keep a solid unbroken ground plane, add stitching vias, clean up
+    silkscreen, and achieve ZERO DRC (Design Rule Check) errors.
+
+  Step 7 - Manufacturing Output Generation & Review:
+    Export Gerber files + Excellon drill files + BOM + Pick-and-Place (CPL),
+    inspect every layer visually in a Gerber viewer (e.g., KiCad GerbView),
+    order bare boards, and run bench DMM checks before soldering/powering.
