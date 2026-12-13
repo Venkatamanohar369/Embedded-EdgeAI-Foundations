@@ -77,3 +77,50 @@ def calc_trace_width(
         voltage_drop_v=round(v_drop, 5),
         power_loss_w=round(p_loss, 5),
     )
+
+
+@dataclass(frozen=True)
+class ViaResult:
+    """Result of a plated through-hole via current, resistance, and aspect-ratio check."""
+
+    max_current_per_via_a: float
+    recommended_parallel_vias: int
+    barrel_cross_section_mil2: float
+    via_resistance_mohm: float
+    aspect_ratio: float
+    aspect_ratio_ok: bool
+
+
+def calc_via_current(
+    drill_mm: float,
+    current_a: float = 1.0,
+    temp_rise_c: float = 10.0,
+    plating_thickness_mm: float = 0.025,
+    board_thickness_mm: float = 1.6,
+    max_aspect_ratio: float = 8.0,
+) -> ViaResult:
+    """Compute plated through-hole via ampacity, resistance, and drill aspect ratio."""
+    _require_positive(drill_mm, "drill_mm")
+    _require_positive(current_a, "current_a")
+    _require_positive(temp_rise_c, "temp_rise_c")
+    _require_positive(plating_thickness_mm, "plating_thickness_mm")
+    _require_positive(board_thickness_mm, "board_thickness_mm")
+    _require_positive(max_aspect_ratio, "max_aspect_ratio")
+
+    area_mm2 = math.pi * plating_thickness_mm * (drill_mm + plating_thickness_mm)
+    area_mil2 = area_mm2 / (MIL_TO_MM ** 2)
+    max_i = IPC2221_K["external"] * (temp_rise_c ** 0.44) * (area_mil2 ** 0.725)
+
+    rho = COPPER_RESISTIVITY_20C_OHM_M * (1.0 + COPPER_TEMP_COEFF_PER_C * (25.0 + temp_rise_c - 20.0))
+    via_res_ohm = rho * (board_thickness_mm * 1e-3) / (area_mm2 * 1e-6)
+    aspect = board_thickness_mm / drill_mm
+    parallel_vias = max(1, math.ceil(current_a / max_i))
+
+    return ViaResult(
+        max_current_per_via_a=round(max_i, 3),
+        recommended_parallel_vias=parallel_vias,
+        barrel_cross_section_mil2=round(area_mil2, 2),
+        via_resistance_mohm=round(via_res_ohm * 1e3, 3),
+        aspect_ratio=round(aspect, 2),
+        aspect_ratio_ok=(aspect <= max_aspect_ratio),
+    )
