@@ -172,3 +172,82 @@ GOLDEN FOOTPRINT RULE:
   6. Leave Room for Labels, Probes & Heat:
      Keep at least 1.5-2 mm clearance around connectors and tall capacitors;
      don't cram silkscreen text under components where you cannot read it.
+
+--------------------------------------------------------------------------------
+6. TRACE ROUTING & GROUND PLANE FUNDAMENTALS
+--------------------------------------------------------------------------------
+  - Trace Widths (Baseline Rules of Thumb on 1 oz Copper):
+    * Low-current digital signals (GPIO, UART, I2C, SPI): 0.20 - 0.25 mm (8-10 mil)
+    * Logic power rails (3.3V / 5V up to ~1 A): 0.40 - 0.80 mm (16-32 mil)
+    * High-current motor / battery rails (2-5 A): Use copper pours or >= 1.5-3.0 mm
+      (verify with IPC-2221 calculator: `pcb_design_calc.py trace`).
+  - Trace Angles:
+    Use 45-degree corners (never sharp 90-degree outer turns on high-speed lines
+    and avoid acute < 90-degree acid traps).
+  - Return Current & Solid Ground Plane:
+    High-frequency signals do NOT take the shortest DC path back — their return
+    current flows directly underneath the signal trace in the nearest ground
+    plane!
+    * On a 2-layer board: dedicate Bottom Layer (B.Cu) primarily as an unbroken
+      GND copper pour, and minimize cutting slots through it with long bottom
+      traces. If you must cross on the bottom, keep jumper traces short and
+      stitch GND pours on both sides with vias.
+    * On a 4-layer board: keep Layer 2 (In1.Cu) 100% solid GND with zero signal
+      traces.
+  - High-Speed & Differential Signals (USB D+/D-, CANH/CANL, Ethernet):
+    Route differential pairs tightly together, parallel, equal length (length
+    matched within ~0.5-1 mm for Full-Speed/High-Speed USB), over an unbroken
+    reference ground plane.
+  - Vias:
+    * Standard beginner via: 0.30 mm drill / 0.60 mm outer diameter (pad).
+    * Use multiple parallel vias when jumping high-current rails (> 1 A) between
+      layers, and place a GND via right next to any high-speed signal via.
+
+--------------------------------------------------------------------------------
+7. DESIGN RULE CHECK (DRC) & MANUFACTURING FILES
+--------------------------------------------------------------------------------
+Before exporting fabrication files, run DRC in your EDA tool and resolve EVERY
+error (never ignore clearances or unconnected nets!):
+  - Minimum trace width & trace-to-trace clearance (>= 0.15 mm / 6 mil safe for
+    most fabs; >= 0.20 mm / 8 mil for effortless beginner boards).
+  - Minimum drill size (>= 0.30 mm) and annular ring (>= 0.15 mm).
+  - Copper-to-board-edge clearance (>= 0.30 - 0.50 mm).
+  - Silkscreen clipped off exposed solder pads (otherwise ink ruins solderability).
+  - Unrouted nets = 0.
+
+Standard Fabrication Deliverables:
+  1. Gerber files (.gbr / .gtl, .gbl, .gts, .gbs, .gto, .gbo, .gm1):
+     Copper, solder mask, silkscreen, and board outline (Edge.Cuts).
+  2. Excellon Drill file (.drl):
+     Plated (PTH) and non-plated (NPTH) hole coordinates & tool diameters.
+  3. BOM (Bill of Materials .csv):
+     Designator, Value, Footprint, Manufacturer Part Number (MPN), Quantity.
+  4. CPL / Pick-and-Place (.csv):
+     Designator, Mid X, Mid Y, Rotation, Layer (needed only for PCBA assembly).
+
+--------------------------------------------------------------------------------
+8. TOP 10 BEGINNER PCB MISTAKES TO AVOID
+--------------------------------------------------------------------------------
+  1. Ordering boards without printing 1:1 on paper to test connector footprints.
+  2. Swapping TX/RX or USB D+/D- polarity, or reversing diode/LED footprints.
+  3. Forgetting pull-up resistors on I2C (`SDA`/`SCL`) or `NRST`/`BOOT0` pins.
+  4. Using traces that are too thin (0.15 mm) for 2A+ power or motor rails.
+  5. Placing decoupling capacitors far from MCU VDD pins or after a via.
+  6. Splitting the ground plane into isolated islands with long bottom traces.
+  7. Forgetting thermal relief spokes on THT ground pads (makes hand soldering
+     miserable because the whole ground plane sucks heat away from your iron).
+  8. Letting silkscreen text overlap pads or placing pin-1 dots under the IC body.
+  9. Leaving no test points (`GND`, `3V3`, `TX`, `SWDIO`) for bench bring-up.
+ 10. Skipping a cold DMM resistance check (`VCC` to `GND`) before first power-on.
+
+--------------------------------------------------------------------------------
+9. NEXT STEPS IN THIS MODULE
+--------------------------------------------------------------------------------
+  - Read `README.md` for 2-layer vs 4-layer stackups & quick engineering tables.
+  - Run `python pcb_design_calc.py --help` to compute IPC trace widths, via
+    current ratings, clearances, and microstrip impedance.
+  - Run `python pcb_drc_audit.py sample_board_spec.json` to audit a board spec
+    against standard fab capabilities (`fab_design_rules.json`).
+  - Walk through `PCB_DESIGN_CHECKLIST.md` before exporting Gerbers, and
+    `BOARD_BRINGUP_AND_SOLDERING.md` when your boards arrive!
+================================================================================
