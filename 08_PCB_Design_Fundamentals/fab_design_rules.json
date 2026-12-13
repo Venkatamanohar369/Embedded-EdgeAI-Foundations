@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "notes": "Standard FR-4 1.6 mm PCB fabrication rule profiles (mm units).",
+  "profiles": {
+    "beginner_safe_2layer": {
+      "description": "Generous tolerances for first-time hand-soldered 2-layer prototype boards",
+      "layers": 2,
+      "min_trace_width_mm": 0.25,
+      "min_trace_clearance_mm": 0.20,
+      "min_via_drill_mm": 0.30,
+      "min_via_diameter_mm": 0.60,
+      "min_annular_ring_mm": 0.15,
+      "min_edge_clearance_mm": 0.50,
+      "min_silkscreen_width_mm": 0.15,
+      "min_silkscreen_height_mm": 1.00,
+      "max_aspect_ratio": 8.0
+    },
+    "standard_2layer": {
+      "description": "Typical low-cost prototype fab 2-layer FR-4 capabilities (e.g., JLCPCB/PCBWay standard)",
+      "layers": 2,
+      "min_trace_width_mm": 0.15,
+      "min_trace_clearance_mm": 0.15,
+      "min_via_drill_mm": 0.30,
+      "min_via_diameter_mm": 0.50,
+      "min_annular_ring_mm": 0.10,
+      "min_edge_clearance_mm": 0.30,
+      "min_silkscreen_width_mm": 0.15,
+      "min_silkscreen_height_mm": 0.80,
+      "max_aspect_ratio": 8.0
+    },
+    "standard_4layer": {
+      "description": "4-layer controlled-impedance FR-4 capability for MCU, USB, CAN-FD, and Edge-AI boards",
+      "layers": 4,
+      "min_trace_width_mm": 0.10,
+      "min_trace_clearance_mm": 0.10,
+      "min_via_drill_mm": 0.20,
+      "min_via_diameter_mm": 0.45,
+      "min_annular_ring_mm": 0.125,
+      "min_edge_clearance_mm": 0.30,
+      "min_silkscreen_width_mm": 0.15,
+      "min_silkscreen_height_mm": 0.80,
+      "max_aspect_ratio": 10.0
+    }
+  }
+}
