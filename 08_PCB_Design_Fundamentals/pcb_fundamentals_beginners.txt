@@ -99,3 +99,76 @@ Never jump straight into layout. Every reliable board follows this sequence:
     Export Gerber files + Excellon drill files + BOM + Pick-and-Place (CPL),
     inspect every layer visually in a Gerber viewer (e.g., KiCad GerbView),
     order bare boards, and run bench DMM checks before soldering/powering.
+
+--------------------------------------------------------------------------------
+3. SCHEMATIC CAPTURE FUNDAMENTALS
+--------------------------------------------------------------------------------
+A schematic is an engineering document, not just a netlist generator.
+Follow these habits from day one:
+
+  - Use Net Labels Instead of Tangled Wires:
+    Break the schematic into clear boxes: Power Input & Protection, Voltage
+    Regulation, MCU & Clock, Debug Header (SWD/UART), and Sensors/Connectors.
+  - Use Distinct Power Symbols & Ground Conventions:
+    Keep +5V, +3V3, and GND symbols pointing consistently (power rails UP,
+    GND pointing DOWN). Never connect two different power rails together!
+  - Decoupling Capacitors on Every IC:
+    Place one 100 nF (0.1 uF) ceramic capacitor for EVERY VDD/VSS pin pair on an
+    MCU or sensor, plus one 4.7 uF to 10 uF bulk capacitor per power domain.
+  - Don't Leave Unused Input Pins Floating:
+    Tie `BOOT0`, `NRST`, `EN`, or unused op-amp inputs cleanly via pull-up/down
+    resistors (typically 10 kOhm) or jumpers as specified by the datasheet.
+  - Add Protection & Debug Hooks Early:
+    * Reverse-polarity protection (Schottky diode or P-MOSFET) on DC inputs.
+    * ESD/TVS diode array on USB D+/D- and external sensor connectors.
+    * 0-ohm jumper resistors or test points on TX/RX/SDA/SCL/3V3/GND so you
+      can clip a logic analyzer or isolate a faulty subsystem on the bench.
+  - Run ERC (Electrical Rules Check):
+    Fix every "unconnected pin" (mark intentional unused pins with a No-Connect
+    `X` flag) and "pin driven by multiple outputs" warning.
+
+--------------------------------------------------------------------------------
+4. FOOTPRINTS & PACKAGE SIZES FOR BEGINNERS
+--------------------------------------------------------------------------------
+Standard Imperial vs Metric Passive Sizes (Resistors / Capacitors):
+  - 1206 (3.2 x 1.6 mm): Very easy to hand-solder; good for high-power/fuses.
+  - 0805 (2.0 x 1.25 mm): Easiest beginner SMD size for hand soldering.
+  - 0603 (1.6 x 0.8 mm): Sweet spot for compact MCU boards; manageable with
+    fine-tip iron and tweezers.
+  - 0402 (1.0 x 0.5 mm): Tiny; avoid for hand-soldered prototypes unless
+    required by high-density BGAs or RF matching.
+
+Common IC Packages:
+  - DIP / Through-Hole: Breadboard-friendly, large footprint.
+  - SOIC / SOT-23 / TSSOP: Gull-wing leads sticking out the sides — very easy
+    to solder by hand and inspect visually.
+  - QFP / LQFP (e.g., STM32F4 48/64/100-pin): Fine pitch (0.5 mm), solderable
+    with tack-and-drag + plenty of no-clean tacky flux.
+  - QFN / BGA: Leadless pads underneath the chip — requires solder paste +
+    stencil + hot-air/reflow oven.
+
+GOLDEN FOOTPRINT RULE:
+  Always verify Pin 1, pad dimensions, and pin-to-function mapping against the
+  actual datasheet you are ordering! A SOT-23 transistor or regulator can have
+  different pinouts (BCE vs GDS vs Vin/GND/Vout) across part numbers.
+
+--------------------------------------------------------------------------------
+5. COMPONENT PLACEMENT RULES (90% OF A GOOD PCB IS PLACEMENT)
+--------------------------------------------------------------------------------
+  1. Lock Fixed Mechanical Parts First:
+     Mounting holes (M2/M3 with GND pad or keepout), USB/power jacks on the
+     board edge, user buttons, and status LEDs.
+  2. Keep Decoupling Capacitors Right Next to MCU Power Pins:
+     Within 2-3 mm of the VDD/VSS pair, BEFORE the trace goes to a via.
+  3. Keep the Crystal Oscillator Tight & Isolated:
+     Place the crystal and its two C0G load capacitors as close as possible to
+     OSC_IN/OSC_OUT. Keep noisy switching traces away from underneath it.
+  4. Separate Noisy Power from Sensitive Analog:
+     Group switching DC-DC converters (buck/boost inductor + diode + switch
+     node) in one compact zone; keep ADC/sensor analog traces far away.
+  5. Orient Components Consistently:
+     Align polarized parts (diodes, electrolytics, ICs) in one direction when
+     possible so visual inspection and assembly errors drop dramatically.
+  6. Leave Room for Labels, Probes & Heat:
+     Keep at least 1.5-2 mm clearance around connectors and tall capacitors;
+     don't cram silkscreen text under components where you cannot read it.
