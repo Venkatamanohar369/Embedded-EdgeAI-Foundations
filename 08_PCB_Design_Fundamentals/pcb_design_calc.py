@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import argparse
+from dataclasses import asdict, dataclass
+import json
 import math
+from typing import Callable, Sequence
 
 COPPER_THICKNESS_MM_PER_OZ = 0.035
 COPPER_THICKNESS_MIL_PER_OZ = 1.378
@@ -252,3 +255,101 @@ def calc_microstrip_impedance(
         effective_er=round(er_eff, 3),
         propagation_delay_ps_per_mm=round(delay_ps_per_mm, 3),
     )
+
+
+@dataclass(frozen=True)
+class DecouplingPlanResult:
+    """Beginner decoupling capacitor BOM summary for an IC or MCU power domain."""
+
+    vdd_pin_pairs: int
+    local_100nf_count: int
+    local_10nf_rf_count: int
+    bulk_10uf_count: int
+    total_nominal_capacitance_uf: float
+    recommended_package: str
+    dielectric: str
+
+
+def calc_decoupling_plan(
+    vdd_pin_pairs: int,
+    include_analog_vdda: bool = True,
+    high_speed_clock_mhz: float = 48.0,
+    hand_solder: bool = True,
+) -> DecouplingPlanResult:
+    """Recommend local + bulk decoupling capacitor counts for an MCU/SoC domain."""
+    if not isinstance(vdd_pin_pairs, int) or isinstance(vdd_pin_pairs, bool) or vdd_pin_pairs < 1:
+        raise ValueError(f"vdd_pin_pairs must be a positive integer (got {vdd_pin_pairs}).")
+    _require_positive(high_speed_clock_mhz, "high_speed_clock_mhz")
+
+    local_100nf = vdd_pin_pairs + (1 if include_analog_vdda else 0)
+    local_10nf = (1 if include_analog_vdda else 0) + (1 if high_speed_clock_mhz >= 48.0 else 0)
+    bulk_10uf = max(1, math.ceil(vdd_pin_pairs / 4))
+    total_uf = local_100nf * 0.1 + local_10nf * 0.01 + bulk_10uf * 10.0
+
+    return DecouplingPlanResult(
+        vdd_pin_pairs=vdd_pin_pairs,
+        local_100nf_count=local_100nf,
+        local_10nf_rf_count=local_10nf,
+        bulk_10uf_count=bulk_10uf,
+        total_nominal_capacitance_uf=round(total_uf, 3),
+        recommended_package="0603/0805" if hand_solder else "0402/0603",
+        dielectric="X7R (2x voltage rating; use C0G for crystal load caps)",
+    )
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    """Build CLI argument parser for PCB design calculations."""
+    parser = argparse.ArgumentParser(description="PCB design engineering calculator.")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_trace = sub.add_parser("trace", help="Compute IPC-2221 trace width and IR drop.")
+    p_trace.add_argument("--current", type=float, required=True)
+    p_trace.add_argument("--temp-rise", type=float, default=10.0)
+    p_trace.add_argument("--copper-oz", type=float, default=1.0)
+    p_trace.add_argument("--layer", choices=sorted(IPC2221_K), default="external")
+    p_trace.add_argument("--length-mm", type=float, default=25.0)
+
+    p_via = sub.add_parser("via", help="Compute via current rating and drill aspect ratio.")
+    p_via.add_argument("--drill-mm", type=float, required=True)
+    p_via.add_argument("--current", type=float, default=1.0)
+    p_via.add_argument("--temp-rise", type=float, default=10.0)
+    p_via.add_argument("--board-thickness-mm", type=float, default=1.6)
+
+    p_clr = sub.add_parser("clearance", help="Estimate IPC-2221 voltage clearance.")
+    p_clr.add_argument("--voltage", type=float, required=True)
+    p_clr.add_argument("--surface", choices=sorted(_IPC2221_CLEARANCE_TABLE), default="external_coated")
+
+    p_imp = sub.add_parser("impedance", help="Estimate microstrip Z0 and differential Zdiff.")
+    p_imp.add_argument("--width-mm", type=float, required=True)
+    p_imp.add_argument("--height-mm", type=float, required=True)
+    p_imp.add_argument("--er", type=float, default=4.2)
+    p_imp.add_argument("--copper-oz", type=float, default=1.0)
+    p_imp.add_argument("--spacing-mm", type=float, default=None)
+
+    p_dec = sub.add_parser("decoupling", help="Plan decoupling capacitors for an IC/MCU.")
+    p_dec.add_argument("--vdd-pairs", type=int, required=True)
+    p_dec.add_argument("--no-analog", action="store_true")
+    p_dec.add_argument("--clock-mhz", type=float, default=48.0)
+    p_dec.add_argument("--machine-assembly", action="store_true")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """CLI entrypoint returning JSON-formatted calculation results."""
+    args = build_arg_parser().parse_args(argv)
+    dispatch: dict[str, Callable[[argparse.Namespace], object]] = {
+        "trace": lambda a: calc_trace_width(a.current, a.temp_rise, a.copper_oz, a.layer, a.length_mm),
+        "via": lambda a: calc_via_current(a.drill_mm, a.current, a.temp_rise, board_thickness_mm=a.board_thickness_mm),
+        "clearance": lambda a: calc_clearance(a.voltage, a.surface),
+        "impedance": lambda a: calc_microstrip_impedance(a.width_mm, a.height_mm, a.er, a.copper_oz, a.spacing_mm),
+        "decoupling": lambda a: calc_decoupling_plan(
+            a.vdd_pairs, not a.no_analog, a.clock_mhz, not a.machine_assembly
+        ),
+    }
+    result = dispatch[args.cmd](args)
+    print(json.dumps(asdict(result), indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
