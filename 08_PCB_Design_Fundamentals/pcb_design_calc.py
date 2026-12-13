@@ -198,3 +198,57 @@ def calc_clearance(
         surface=surface,
         high_voltage_warning=(peak_voltage_v >= 48.0),
     )
+
+
+SPEED_OF_LIGHT_M_S = 299_792_458.0
+
+
+@dataclass(frozen=True)
+class MicrostripImpedanceResult:
+    """Estimated single-ended and edge-coupled differential microstrip impedance."""
+
+    z0_ohm: float
+    zdiff_ohm: float | None
+    effective_er: float
+    propagation_delay_ps_per_mm: float
+
+
+def calc_microstrip_impedance(
+    width_mm: float,
+    height_mm: float,
+    er: float = 4.2,
+    copper_oz: float = 1.0,
+    spacing_mm: float | None = None,
+) -> MicrostripImpedanceResult:
+    """Estimate IPC-2141 single-ended Z0 and edge-coupled differential Zdiff."""
+    _require_positive(width_mm, "width_mm")
+    _require_positive(height_mm, "height_mm")
+    _require_positive(copper_oz, "copper_oz")
+    if not math.isfinite(er) or er < 1.0:
+        raise ValueError(f"er must be finite and >= 1.0 (got {er}).")
+    if spacing_mm is not None:
+        _require_positive(spacing_mm, "spacing_mm")
+
+    t_mm = copper_oz * COPPER_THICKNESS_MM_PER_OZ
+    denom = 0.8 * width_mm + t_mm
+    ratio = (5.98 * height_mm) / denom
+    if ratio <= 1.0:
+        raise ValueError(
+            "Trace is too wide relative to dielectric height for IPC-2141 microstrip formula."
+        )
+
+    z0 = (87.0 / math.sqrt(er + 1.41)) * math.log(ratio)
+    er_eff = 0.5 * (er + 1.0) + 0.5 * (er - 1.0) / math.sqrt(1.0 + 12.0 * (height_mm / width_mm))
+    delay_ps_per_mm = (math.sqrt(er_eff) / SPEED_OF_LIGHT_M_S) * 1e9
+
+    zdiff: float | None = None
+    if spacing_mm is not None:
+        coupling = 0.48 * math.exp(-0.96 * (spacing_mm / height_mm))
+        zdiff = round(2.0 * z0 * (1.0 - coupling), 2)
+
+    return MicrostripImpedanceResult(
+        z0_ohm=round(z0, 2),
+        zdiff_ohm=zdiff,
+        effective_er=round(er_eff, 3),
+        propagation_delay_ps_per_mm=round(delay_ps_per_mm, 3),
+    )
