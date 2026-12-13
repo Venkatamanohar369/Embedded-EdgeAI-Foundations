@@ -27,6 +27,7 @@ Every layer in this repository builds directly on the physical and timing guaran
 | **05** | [`05_EdgeAI_HardwareAI/`](./05_EdgeAI_HardwareAI/) | Hardware-accelerated inference (ONNX Runtime / TensorRT / NPU), RTSP stream ingestion, ring-buffered pre/post-event video clipping, local edge alert triggers | Frame latency profiling, RTSP reconnect stress tests |
 | **06** | [`06_IoT_IIoT_Pipelines/`](./06_IoT_IIoT_Pipelines/) | Structured MQTT/Sparkplug-style JSON telemetry schemas, QoS 1/2 store-and-forward buffering, TLS mutual auth, time-series ingestion | Local Mosquitto broker validation & schema verification |
 | **07** | [`07_Robotics_Control/`](./07_Robotics_Control/) | Discrete-time PID controllers with anti-windup and derivative filtering, quadrature encoder velocity estimation, motor driver PWM dead-time & kinematics | Step-response plots & hardware-in-the-loop (HIL) bench runs |
+| **08** | [`08_PCB_Design_Fundamentals/`](./08_PCB_Design_Fundamentals/) | Beginner PCB anatomy, schematic capture, 2/4-layer stackups, IPC-2221 trace/via/clearance sizing, microstrip impedance, DRC auditing & board bring-up | Automated DRC & IPC unit tests, Gerber viewer & DMM continuity checks |
 
 ---
 
@@ -44,6 +45,7 @@ Embedded-EdgeAI-Foundations/
 ├── 05_EdgeAI_HardwareAI/                 # RTSP capture, event clipping, and local inference scaffolds
 ├── 06_IoT_IIoT_Pipelines/                # Telemetry JSON schemas and edge-to-broker pipelines
 ├── 07_Robotics_Control/                  # Discrete control loops, filters, and actuator drivers
+├── 08_PCB_Design_Fundamentals/           # Beginner PCB guide, IPC calculators, fab rules & DRC audit
 ├── tests/                                # Host C11 and Python unit test suites
 ├── .github/workflows/ci.yml              # GitHub Actions CI (ASan/UBSan, Cortex-M4, Python)
 ├── Makefile                              # Cross-module build and host test entrypoint
@@ -62,6 +64,7 @@ Embedded-EdgeAI-Foundations/
 - **Edge AI & Profiling:** [`rtsp_edge_pipeline.py`](./05_EdgeAI_HardwareAI/rtsp_edge_pipeline.py) & [`model_latency_profiler.py`](./05_EdgeAI_HardwareAI/model_latency_profiler.py) — Resilient RTSP ROI clipping, cooldown alert dispatch, and p50/p95/p99 tail-latency profiler.
 - **IIoT Pipelines:** [`telemetry_schema.json`](./06_IoT_IIoT_Pipelines/telemetry_schema.json), [`telemetry_validator.py`](./06_IoT_IIoT_Pipelines/telemetry_validator.py), and [`sqlite_store_forward.py`](./06_IoT_IIoT_Pipelines/sqlite_store_forward.py) — Strict Draft 2020-12 payload validation and bounded SQLite WAL outbox.
 - **Robotics Control:** [`pid_controller.h/.c`](./07_Robotics_Control/pid_controller.h), [`quad_encoder_estimator.h/.c`](./07_Robotics_Control/quad_encoder_estimator.h), and [`step_response_sim.py`](./07_Robotics_Control/step_response_sim.py) — Anti-windup PID, timer-wrap-safe quadrature RPM estimator, and HIL step simulator.
+- **PCB Design Fundamentals:** [`pcb_fundamentals_beginners.txt`](./08_PCB_Design_Fundamentals/pcb_fundamentals_beginners.txt), [`pcb_design_calc.py`](./08_PCB_Design_Fundamentals/pcb_design_calc.py), [`pcb_drc_audit.py`](./08_PCB_Design_Fundamentals/pcb_drc_audit.py), and [`PCB_DESIGN_CHECKLIST.md`](./08_PCB_Design_Fundamentals/PCB_DESIGN_CHECKLIST.md) — Beginner PCB primer, IPC-2221/2152 trace/via/clearance/impedance calculators, fab DRC auditor, and bring-up checklists.
 - **Standards, Wokwi & Lab Log:** [`docs/ARCHITECTURE_AND_STANDARDS.md`](./docs/ARCHITECTURE_AND_STANDARDS.md), [`docs/WOKWI_STARTER/`](./docs/WOKWI_STARTER/), and [`docs/LAB_LOG.md`](./docs/LAB_LOG.md).
 
 ---
@@ -102,6 +105,7 @@ Each hardware bring-up, protocol decode, and control loop test is documented wit
 | UART/CAN FSM Frame Parser | Logic Analyzer (24 MHz) | SOF + Payload + CRC-16 frame boundary timing | Deterministic resync after injected framing/CRC corruption | *Pending Lab #03* |
 | RTSP Edge AI Event Clipper | Edge Linux Host + IP Camera | Pre/post-trigger clip latency & frame interval | Bounded ring buffer memory with local alert trigger | *Pending Lab #04* |
 | Discrete PID Motor Control | MCU + Encoder + H-Bridge | Step response overshoot & PWM duty cycle | Anti-windup clamping eliminated integral saturation lag | *Pending Lab #05* |
+| STM32 Breakout 2-Layer PCB | Bare PCB + Bench PSU + DMM | `3V3` / `5V` cold resistance & SWD bring-up | Verified IPC-2221 trace widths & zero bare-board shorts | *Pending Lab #06* |
 
 ---
 
