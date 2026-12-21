@@ -1,0 +1,61 @@
+name: Bug Report
+description: Report a bug in firmware C11 modules, Python tools, PCB calculators, CI, or docs
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please include enough detail for maintainers
+        to reproduce it on host GCC, Python, or target hardware.
+
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Affected Stage / Module
+      options:
+        - "00_Electronics_And_Troubleshooting"
+        - "01_BareMetal_C_STM32"
+        - "02_Protocols_UART_SPI_I2C_CAN"
+        - "03_RTOS_RealTime"
+        - "04_Embedded_Linux_Drivers"
+        - "05_EdgeAI_HardwareAI"
+        - "06_IoT_IIoT_Pipelines"
+        - "07_Robotics_Control"
+        - "08_PCB_Design_Fundamentals"
+        - "Tests / Makefile / CI"
+        - "Documentation"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the Bug
+      description: A clear and concise description of what went wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      description: Exact command, input values, or hardware wiring steps.
+      placeholder: |
+        1. Run `python 08_PCB_Design_Fundamentals/pcb_design_calc.py ...`
+        2. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment (OS, Compiler/Python, Target Hardware)
+      placeholder: "e.g., Ubuntu 24.04 / Windows 11, GCC 13.2, Python 3.11, STM32F401"
