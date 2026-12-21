@@ -164,18 +164,18 @@ python 08_PCB_Design_Fundamentals/pcb_drc_audit.py 08_PCB_Design_Fundamentals/sa
 
 ---
 
-## YouTube Demo Videos & Waveform Captures
+## Lab Walkthroughs
 
-Each hardware bring-up, protocol decode, and control loop test is documented with reproducible code, logic analyzer/oscilloscope traces, and video walkthroughs. Detailed daily notes live in [`docs/LAB_LOG.md`](./docs/LAB_LOG.md).
+Every hardware bring-up, protocol decode, and control loop test has reproducible code, checklists, and bench instructions. Detailed daily notes live in [`docs/LAB_LOG.md`](./docs/LAB_LOG.md).
 
-| Module / Build | Hardware / Simulator | Signal / Waveform Captured | Key Finding / Verification | YouTube Demo |
+| Lab | Module / Build | Target / Simulator | What to Verify | Walkthrough & Source |
 | :--- | :--- | :--- | :--- | :--- |
-| Power Rail & Pull-Up Bring-Up | Bench PSU + Breadboard / DMM | 3.3V LDO step load & I2C SDA rise time ($t_r$) | Verified $R_{pu} = 4.7\,\text{k}\Omega$ meets $t_r < 300\,\text{ns}$ Fast-Mode spec | *Pending Lab #01* |
-| Bare-Metal GPIO & Ring Buffer | STM32 / Wokwi Simulator | UART TX byte stream at 115200 baud | Zero dropped bytes under burst ISR-to-main-loop load | *Pending Lab #02* |
-| UART/CAN FSM Frame Parser | Logic Analyzer (24 MHz) | SOF + Payload + CRC-16 frame boundary timing | Deterministic resync after injected framing/CRC corruption | *Pending Lab #03* |
-| RTSP Edge AI Event Clipper | Edge Linux Host + IP Camera | Pre/post-trigger clip latency & frame interval | Bounded ring buffer memory with local alert trigger | *Pending Lab #04* |
-| Discrete PID Motor Control | MCU + Encoder + H-Bridge | Step response overshoot & PWM duty cycle | Anti-windup clamping eliminated integral saturation lag | *Pending Lab #05* |
-| STM32 Breakout 2-Layer PCB | Bare PCB + Bench PSU + DMM | `3V3` / `5V` cold resistance & SWD bring-up | Verified IPC-2221 trace widths & zero bare-board shorts | *Pending Lab #06* |
+| **#01** | Power Rail & I2C Pull-Up Sizing | Bench PSU + Breadboard / DMM | 3.3V LDO ripple, $R_{pu} = 4.7\,\text{k}\Omega$ rise time ($t_r < 300\,\text{ns}$) | [`COMPONENTS_AND_DEBUGGING.md`](./00_Electronics_And_Troubleshooting/COMPONENTS_AND_DEBUGGING.md) |
+| **#02** | Bare-Metal GPIO & Ring Buffer | STM32 Nucleo / Wokwi | 115200-baud UART TX stream, zero dropped bytes under ISR burst | [`docs/WOKWI_STARTER/`](./docs/WOKWI_STARTER/) |
+| **#03** | UART/CAN FSM Frame Parser | Logic Analyzer (24 MHz) | `0xAA 0xAA 0x55` resync & CRC-16 error counter recovery | [`frame_parser.h`](./02_Protocols_UART_SPI_I2C_CAN/frame_parser.h) |
+| **#04** | RTSP Edge AI Event Clipper | Edge Linux Host + IP Camera | Pre/post-trigger clip latency & bounded frame buffer memory | [`rtsp_edge_pipeline.py`](./05_EdgeAI_HardwareAI/rtsp_edge_pipeline.py) |
+| **#05** | Discrete PID Motor Control | MCU + Encoder + H-Bridge | Step-response overshoot with anti-windup clamping enabled | [`step_response_sim.py`](./07_Robotics_Control/step_response_sim.py) |
+| **#06** | STM32 Breakout 2-Layer PCB | Bare PCB + Bench PSU + DMM | Cold resistance check, `3V3`/`5V` staged soldering, SWD bring-up | [`BOARD_BRINGUP_AND_SOLDERING.md`](./08_PCB_Design_Fundamentals/BOARD_BRINGUP_AND_SOLDERING.md) |
 
 ---
 
@@ -184,3 +184,17 @@ Each hardware bring-up, protocol decode, and control loop test is documented wit
 - **C Standard:** C11 (`-std=c11 -Wall -Wextra -Wpedantic -Werror`), explicit integer widths (`uint8_t`, `uint16_t`, `uint32_t`), `const`-correct pointers, and zero heap usage in firmware modules.
 - **Python Standard:** Python 3.10+ with `typing` annotations, `dataclasses`, `pathlib`, and structured `logging`.
 - **Documentation:** Every module includes hardware assumptions, failure modes, and reproducible verification steps.
+
+---
+
+## Community, Roadmap & Support
+
+- **Star & Fork:** If this repository saves you time on firmware bring-up, protocol debugging, or PCB layout, consider giving it a **star** to help other embedded engineers discover it.
+- **Contribute:** Pick a beginner-friendly or intermediate task from [`docs/ROADMAP.md`](./docs/ROADMAP.md) and review [`CONTRIBUTING.md`](./CONTRIBUTING.md) before opening a pull request.
+- **Report Bugs or Propose Modules:** Use the structured [GitHub Issue Templates](https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/issues/new/choose).
+- **Security & Conduct:** Governed by our [Code of Conduct](./CODE_OF_CONDUCT.md) and [Security Policy](./SECURITY.md).
+- **License:** Distributed under the [MIT License](./LICENSE).
+
+<div align="center">
+  <sub>Built with deterministic C11, Python 3.10+, and bench-first hardware discipline.</sub>
+</div>
