@@ -1,6 +1,47 @@
+<div align="center">
+
 # Embedded-EdgeAI-Foundations
 
-A structured, bare-metal-to-Edge-AI engineering repository documenting hardware fundamentals, deterministic firmware, industrial communication buses, real-time operating systems, Embedded Linux drivers, local Edge AI inference pipelines, IIoT telemetry, and closed-loop robotics control.
+**From bench physics and PCB layout to deterministic C11 firmware, Embedded Linux drivers, Edge AI inference, IIoT pipelines, and closed-loop robotics control.**
+
+[![CI](https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/actions/workflows/ci.yml/badge.svg)](https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![C11](https://img.shields.io/badge/C-11%20%7C%20Zero--Heap-00599C?logo=c&logoColor=white)](./docs/ARCHITECTURE_AND_STANDARDS.md)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](./tests/)
+[![Target](https://img.shields.io/badge/Target-ARM%20Cortex--M4%20%7C%20Linux-2ea44f)](./01_BareMetal_C_STM32/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
+
+[![GitHub Stars](https://img.shields.io/github/stars/Venkatamanohar369/Embedded-EdgeAI-Foundations?style=social)](https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Venkatamanohar369/Embedded-EdgeAI-Foundations?style=social)](https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/network/members)
+[![GitHub Issues](https://img.shields.io/github/issues/Venkatamanohar369/Embedded-EdgeAI-Foundations)](https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/issues)
+
+<p>
+  <a href="#quick-start"><strong>Quick Start</strong></a> ·
+  <a href="#at-a-glance"><strong>At a Glance</strong></a> ·
+  <a href="#architecture--roadmap"><strong>Roadmap (00–08)</strong></a> ·
+  <a href="#use-cases--domain-applications"><strong>Use Cases</strong></a> ·
+  <a href="#lab-walkthroughs"><strong>Lab Walkthroughs</strong></a> ·
+  <a href="./docs/ROADMAP.md"><strong>Open Issues</strong></a> ·
+  <a href="./CONTRIBUTING.md"><strong>Contribute</strong></a>
+</p>
+
+</div>
+
+---
+
+## At a Glance
+
+Every metric below reflects the verified repository state tested by local builds and GitHub Actions CI:
+
+| Metric | Verified Status | Details |
+| :--- | :--- | :--- |
+| **Engineering Stages** | **9 modules (`00`–`08`)** | Electronics, Bare-Metal STM32, Protocols, RTOS, Embedded Linux, Edge AI, IIoT, Robotics, PCB Design |
+| **Firmware Memory Policy** | **0 heap allocations** | Zero `malloc`/`free` in core C11 modules; `_Min_Heap_Size = 0` in [`stm32f4_minimal.ld`](./01_BareMetal_C_STM32/stm32f4_minimal.ld) |
+| **Host Unit Tests** | **10/10 C11 + 18/18 Python** | Strict `-std=c11 -Wall -Wextra -Wpedantic -Werror` and stdlib `unittest` suite |
+| **CI Verification Jobs** | **3 automated pipelines** | Host ASan/UBSan + `cppcheck`, ARM Cortex-M4 (`arm-none-eabi-gcc`), and Python test suite |
+| **Codebase Footprint** | **22 C/header · 11 Python files** | Clean, modular APIs with zero mandatory third-party deps for core tests |
+| **Interactive CLI Tools** | **4 engineering calculators** | E24 circuit sizing, CAN DBC decoding, IPC-2221/2152 PCB sizing, and fab DRC auditing |
+| **License & Community** | **MIT · Open for PRs** | Issue forms, PR checklist, Code of Conduct, Security Policy, and contributor roadmap |
 
 ---
 
@@ -15,7 +56,21 @@ Every layer in this repository builds directly on the physical and timing guaran
 
 ---
 
-## Full-Stack Hardware-to-Edge-AI Roadmap
+## Use Cases & Domain Applications
+
+This repository serves as a practical reference and starter toolkit for:
+
+- **STM32 Bare-Metal & Embedded C11 Firmware:** Register-level GPIO/UART bring-up, lock-free SPSC ring buffers, IEEE CRC-32/CRC-16 integrity checks, and zero-heap linker scripts.
+- **Industrial Bus & Automotive Protocol Debugging:** UART/CAN state-machine frame parsers, 9-clock I2C stuck-`SDA` bus recovery, and CAN 2.0B / CAN-FD DBC signal unpacking.
+- **Deterministic RTOS & Real-Time Systems:** Static WCET/deadline/stack high-water mark monitoring and $O(1)$ fragmentation-free fixed-block slab pools for FreeRTOS/Zephyr-class systems.
+- **Embedded Linux & Edge Gateway Engineering:** Device Tree overlays (`.dts`), Linux GPIO v2 chardev `poll()` monitors, `miscdevice` kernel modules, and SQLite WAL store-and-forward MQTT telemetry outboxes.
+- **Edge AI Computer Vision & Latency Profiling:** Resilient RTSP pre/post-event ROI video clipping, cooldown-gated local alerts, and p50/p95/p99 inference tail-latency reporting.
+- **Robotics & Closed-Loop Motor Control:** Anti-windup discrete PID controllers, timer-wrap-safe quadrature encoder RPM estimators, and hardware-in-the-loop (HIL) step-response simulation.
+- **Beginner-to-Production PCB Design:** Plain-text PCB fundamentals guide, IPC-2221 trace width & voltage clearance calculators, via ampacity checks, microstrip/differential impedance estimates, and automated fab DRC auditing.
+
+---
+
+## Architecture & Roadmap
 
 | Stage | Directory | Core Focus & Engineering Milestones | Verification Method |
 | :--- | :--- | :--- | :--- |
@@ -47,9 +102,9 @@ Embedded-EdgeAI-Foundations/
 ├── 07_Robotics_Control/                  # Discrete control loops, filters, and actuator drivers
 ├── 08_PCB_Design_Fundamentals/           # Beginner PCB guide, IPC calculators, fab rules & DRC audit
 ├── tests/                                # Host C11 and Python unit test suites
-├── .github/workflows/ci.yml              # GitHub Actions CI (ASan/UBSan, Cortex-M4, Python)
+├── .github/                              # GitHub Actions CI, issue forms, and PR template
 ├── Makefile                              # Cross-module build and host test entrypoint
-└── docs/                                 # Simulation workflows, Wokwi starter, and lab logs
+└── docs/                                 # Architecture standards, roadmap, Wokwi starter, lab log
 ```
 
 ---
@@ -65,15 +120,17 @@ Embedded-EdgeAI-Foundations/
 - **IIoT Pipelines:** [`telemetry_schema.json`](./06_IoT_IIoT_Pipelines/telemetry_schema.json), [`telemetry_validator.py`](./06_IoT_IIoT_Pipelines/telemetry_validator.py), and [`sqlite_store_forward.py`](./06_IoT_IIoT_Pipelines/sqlite_store_forward.py) — Strict Draft 2020-12 payload validation and bounded SQLite WAL outbox.
 - **Robotics Control:** [`pid_controller.h/.c`](./07_Robotics_Control/pid_controller.h), [`quad_encoder_estimator.h/.c`](./07_Robotics_Control/quad_encoder_estimator.h), and [`step_response_sim.py`](./07_Robotics_Control/step_response_sim.py) — Anti-windup PID, timer-wrap-safe quadrature RPM estimator, and HIL step simulator.
 - **PCB Design Fundamentals:** [`pcb_fundamentals_beginners.txt`](./08_PCB_Design_Fundamentals/pcb_fundamentals_beginners.txt), [`pcb_design_calc.py`](./08_PCB_Design_Fundamentals/pcb_design_calc.py), [`pcb_drc_audit.py`](./08_PCB_Design_Fundamentals/pcb_drc_audit.py), and [`PCB_DESIGN_CHECKLIST.md`](./08_PCB_Design_Fundamentals/PCB_DESIGN_CHECKLIST.md) — Beginner PCB primer, IPC-2221/2152 trace/via/clearance/impedance calculators, fab DRC auditor, and bring-up checklists.
-- **Standards, Wokwi & Lab Log:** [`docs/ARCHITECTURE_AND_STANDARDS.md`](./docs/ARCHITECTURE_AND_STANDARDS.md), [`docs/WOKWI_STARTER/`](./docs/WOKWI_STARTER/), and [`docs/LAB_LOG.md`](./docs/LAB_LOG.md).
+- **Standards, Wokwi & Lab Log:** [`docs/ARCHITECTURE_AND_STANDARDS.md`](./docs/ARCHITECTURE_AND_STANDARDS.md), [`docs/ROADMAP.md`](./docs/ROADMAP.md), [`docs/WOKWI_STARTER/`](./docs/WOKWI_STARTER/), and [`docs/LAB_LOG.md`](./docs/LAB_LOG.md).
 
 ---
 
-## Host Verification & Build
+## Quick Start
 
 Run all C11 (`-std=c11 -Wall -Wextra -Wpedantic -Werror`) and Python unit tests locally:
 
 ```bash
+git clone https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations.git
+cd Embedded-EdgeAI-Foundations
 make test
 ```
 
@@ -90,6 +147,19 @@ gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -O2 \
   -lm -o build/test_embedded_c && ./build/test_embedded_c
 
 python -B -m unittest discover -s tests -p "test_*.py" -v
+```
+
+Try the interactive engineering CLIs right away:
+
+```bash
+# Calculate I2C Fast-Mode pull-up resistor & E24 recommendation
+python 00_Electronics_And_Troubleshooting/hardware_sizing_calc.py i2c --vcc 3.3 --cbus-pf 50 --mode fast
+
+# Size a 2.5 A PCB power trace (IPC-2221, 1 oz copper, 10 C rise)
+python 08_PCB_Design_Fundamentals/pcb_design_calc.py trace --current 2.5 --temp-rise 10 --copper-oz 1.0 --length-mm 40
+
+# Audit the sample STM32 breakout PCB spec against beginner 2-layer fab rules
+python 08_PCB_Design_Fundamentals/pcb_drc_audit.py 08_PCB_Design_Fundamentals/sample_board_spec.json --profile beginner_safe_2layer
 ```
 
 ---
