@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Architecture & Firmware Standards
+    url: https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/blob/main/docs/ARCHITECTURE_AND_STANDARDS.md
+    about: Review zero-heap C11 invariants, MISRA-C subset, and SLA targets.
+  - name: Project Roadmap & Open Ideas
+    url: https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/blob/main/docs/ROADMAP.md
+    about: Find beginner-friendly tasks and upcoming hardware lab milestones.
+  - name: Security Vulnerability Report
+    url: https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/security/advisories/new
+    about: Privately report security or memory-safety vulnerabilities.
