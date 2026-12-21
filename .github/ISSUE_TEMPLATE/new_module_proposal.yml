@@ -1,0 +1,34 @@
+name: New Module / Lab Proposal
+description: Propose a new embedded driver, protocol decoder, Edge AI pipeline, or hardware lab
+title: "[Module]: "
+labels: ["enhancement", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose a new self-contained module or lab walkthrough following the
+        repository's zero-heap C11 and Python 3.10+ standards.
+
+  - type: input
+    id: module_name
+    attributes:
+      label: Proposed Module / Lab Name
+      placeholder: "e.g., SPI DMA Driver Scaffold or CAN-FD CRC Verification"
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope & Engineering Invariants
+      description: Hardware assumptions, memory bounds, failure modes, and key equations/standards.
+    validations:
+      required: true
+
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification Plan
+      description: How will this be tested (host C11 unit tests, Python unittest, Wokwi, logic analyzer)?
+    validations:
+      required: true
