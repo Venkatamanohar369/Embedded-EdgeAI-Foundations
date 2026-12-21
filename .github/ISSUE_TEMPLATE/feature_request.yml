@@ -1,0 +1,51 @@
+name: Feature Request
+description: Suggest an improvement, new calculation, test case, or documentation update
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea that strengthens this bare-metal-to-Edge-AI repository?
+        Let us know what problem it solves!
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - "00_Electronics_And_Troubleshooting"
+        - "01_BareMetal_C_STM32"
+        - "02_Protocols_UART_SPI_I2C_CAN"
+        - "03_RTOS_RealTime"
+        - "04_Embedded_Linux_Drivers"
+        - "05_EdgeAI_HardwareAI"
+        - "06_IoT_IIoT_Pipelines"
+        - "07_Robotics_Control"
+        - "08_PCB_Design_Fundamentals"
+        - "CI / Tooling / Documentation"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Opportunity
+      description: What limitation or learning gap does this address?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the API, hardware note, CLI behavior, or doc layout you envision.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Willingness to Contribute
+      options:
+        - label: I would be interested in submitting a pull request for this.
