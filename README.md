@@ -6,14 +6,6 @@
 
 [![CI](https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/actions/workflows/ci.yml/badge.svg)](https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![C11](https://img.shields.io/badge/C-11%20%7C%20Zero--Heap-00599C?logo=c&logoColor=white)](./docs/ARCHITECTURE_AND_STANDARDS.md)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](./tests/)
-[![Target](https://img.shields.io/badge/Target-ARM%20Cortex--M4%20%7C%20Linux-2ea44f)](./01_BareMetal_C_STM32/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
-
-[![GitHub Stars](https://img.shields.io/github/stars/Venkatamanohar369/Embedded-EdgeAI-Foundations?style=social)](https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/Venkatamanohar369/Embedded-EdgeAI-Foundations?style=social)](https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/network/members)
-[![GitHub Issues](https://img.shields.io/github/issues/Venkatamanohar369/Embedded-EdgeAI-Foundations)](https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/issues)
 
 <p>
   <a href="#quick-start"><strong>Quick Start</strong></a> ·
@@ -71,6 +63,8 @@ This repository serves as a practical reference and starter toolkit for:
 ---
 
 ## Architecture & Roadmap
+
+![Embedded-EdgeAI-Foundations 9-Layer Engineering Stack](docs/diagrams/layered-architecture.svg)
 
 | Stage | Directory | Core Focus & Engineering Milestones | Verification Method |
 | :--- | :--- | :--- | :--- |
@@ -187,9 +181,8 @@ Every hardware bring-up, protocol decode, and control loop test has reproducible
 
 ---
 
-## Community, Roadmap & Support
+## Contributing, Roadmap & Support
 
-- **Star & Fork:** If this repository saves you time on firmware bring-up, protocol debugging, or PCB layout, consider giving it a **star** to help other embedded engineers discover it.
 - **Contribute:** Pick a beginner-friendly or intermediate task from [`docs/ROADMAP.md`](./docs/ROADMAP.md) and review [`CONTRIBUTING.md`](./CONTRIBUTING.md) before opening a pull request.
 - **Report Bugs or Propose Modules:** Use the structured [GitHub Issue Templates](https://github.com/Venkatamanohar369/Embedded-EdgeAI-Foundations/issues/new/choose).
 - **Security & Conduct:** Governed by our [Code of Conduct](./CODE_OF_CONDUCT.md) and [Security Policy](./SECURITY.md).
