@@ -1,76 +1,168 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="Embedded-EdgeAI-Foundations — 9-Layer Engineering Stack (Modules 00–08)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 505" width="1040" height="505" role="img" aria-label="Embedded &amp; Edge AI Engineering Stack">
+<defs>
+<linearGradient id="hdr-grad" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0%" stop-color="#0F172A"/>
+  <stop offset="58%" stop-color="#1E3A8A"/>
+  <stop offset="100%" stop-color="#0D9488"/>
+</linearGradient>
+<linearGradient id="canvas-bg" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#F8FAFC"/>
+  <stop offset="100%" stop-color="#F1F5F9"/>
+</linearGradient>
+<filter id="shadow" x="-12%" y="-12%" width="124%" height="132%">
+  <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.09"/>
+</filter>
+<filter id="shadow-sm" x="-10%" y="-10%" width="120%" height="130%">
+  <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.08"/>
+</filter>
+<filter id="glow-hdr" x="-20%" y="-20%" width="140%" height="140%">
+  <feGaussianBlur stdDeviation="24"/>
+</filter>
+<pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+  <circle cx="2" cy="2" r="1" fill="#CBD5E1" opacity="0.6"/>
+</pattern>
+<clipPath id="card-clip">
+  <rect x="0" y="0" width="1040" height="505" rx="16"/>
+</clipPath>
+<linearGradient id="g-blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+<linearGradient id="g-indigo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#3730A3"/></linearGradient>
+<linearGradient id="g-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#5B21B6"/></linearGradient>
+<linearGradient id="g-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0D9488"/><stop offset="100%" stop-color="#0F766E"/></linearGradient>
+<linearGradient id="g-cyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0891B2"/><stop offset="100%" stop-color="#0E7490"/></linearGradient>
+<linearGradient id="g-emerald" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#16A34A"/><stop offset="100%" stop-color="#15803D"/></linearGradient>
+<linearGradient id="g-amber" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+<linearGradient id="g-orange" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EA580C"/><stop offset="100%" stop-color="#C2410C"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DC2626"/><stop offset="100%" stop-color="#B91C1C"/></linearGradient>
+<linearGradient id="g-rose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E11D48"/><stop offset="100%" stop-color="#BE123C"/></linearGradient>
+<linearGradient id="g-slate" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#1E293B"/></linearGradient>
+<linearGradient id="g-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#0369A1"/></linearGradient>
+<linearGradient id="g-pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DB2777"/><stop offset="100%" stop-color="#BE185D"/></linearGradient>
 
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#334155" />
-    </marker>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB" />
-    </marker>
-    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0D9488" />
-    </marker>
-    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626" />
-    </marker>
-    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706" />
-    </marker>
-    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748B" />
-    </marker>
-    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#F1F5F9" stroke-width="1"/>
-    </pattern>
-  </defs>
-  <rect x="0.75" y="0.75" width="958.5" height="418.5" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
-  <rect x="1" y="1" width="958" height="418" rx="12" fill="url(#grid)" opacity="0.65" />
-  <rect x="24" y="20" width="5" height="36" rx="2.5" fill="#2563EB" />
-  <text x="38" y="36" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A">Embedded-EdgeAI-Foundations — 9-Layer Engineering Stack (Modules 00–08)</text>
-  <text x="38" y="54" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Bottom-up deterministic progression from bench physics &amp; bare-metal C11 to Edge AI, IIoT, robotics, and PCB layout</text>
-  <line x1="24" y1="68" x2="936" y2="68" stroke="#E2E8F0" stroke-width="1" />
-  <rect x="28" y="88" width="286" height="304" rx="10" fill="#FFFBEB" fill-opacity="0.55" stroke="#D97706" stroke-width="1.25" stroke-dasharray="5 4" />
-  <text x="40" y="107" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#92400E">LAYER 1: PHYSICS &amp; BARE-METAL</text>
-  <rect x="44" y="122" width="254" height="72" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
-  <rect x="44" y="128" width="4" height="60" rx="2" fill="#D97706" />
-  <text x="173.0" y="154.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#92400E">00 · Electronics &amp; Bench Debug</text>
-  <text x="173.0" y="169.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">E24 sizing, RC/divider, bring-up</text>
-  <rect x="44" y="210" width="254" height="72" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
-  <rect x="44" y="216" width="4" height="60" rx="2" fill="#2563EB" />
-  <text x="173.0" y="242.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1E3A8A">01 · Bare-Metal C11 / STM32</text>
-  <text x="173.0" y="257.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">Zero-heap MMIO, SPSC FIFO, CRC32</text>
-  <rect x="44" y="298" width="254" height="72" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="1.5" />
-  <rect x="44" y="304" width="4" height="60" rx="2" fill="#475569" />
-  <text x="173.0" y="330.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">08 · PCB Design Fundamentals</text>
-  <text x="173.0" y="345.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">IPC-2221/2152, fab DRC, bring-up</text>
-  <rect x="336" y="88" width="288" height="304" rx="10" fill="#F0FDFA" fill-opacity="0.55" stroke="#0D9488" stroke-width="1.25" stroke-dasharray="5 4" />
-  <text x="348" y="107" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#115E59">LAYER 2: BUSES, RTOS &amp; LINUX</text>
-  <rect x="352" y="122" width="256" height="72" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5" />
-  <rect x="352" y="128" width="4" height="60" rx="2" fill="#0D9488" />
-  <text x="482.0" y="154.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#115E59">02 · UART / SPI / I2C / CAN</text>
-  <text x="482.0" y="169.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">FSM parser, 9-clk I2C, DBC decode</text>
-  <rect x="352" y="210" width="256" height="72" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
-  <rect x="352" y="216" width="4" height="60" rx="2" fill="#2563EB" />
-  <text x="482.0" y="242.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1E3A8A">03 · Real-Time OS (RTOS)</text>
-  <text x="482.0" y="257.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">Static WCET monitor, O(1) slab pool</text>
-  <rect x="352" y="298" width="256" height="72" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5" />
-  <rect x="352" y="304" width="4" height="60" rx="2" fill="#7C3AED" />
-  <text x="482.0" y="330.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#4C1D95">04 · Embedded Linux Drivers</text>
-  <text x="482.0" y="345.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">DTS overlays, GPIO v2 poll, chardev</text>
-  <rect x="646" y="88" width="286" height="304" rx="10" fill="#F0FDF4" fill-opacity="0.55" stroke="#16A34A" stroke-width="1.25" stroke-dasharray="5 4" />
-  <text x="658" y="107" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#166534">LAYER 3: EDGE AI, IIOT &amp; CONTROL</text>
-  <rect x="662" y="122" width="254" height="72" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5" />
-  <rect x="662" y="128" width="4" height="60" rx="2" fill="#7C3AED" />
-  <text x="791.0" y="154.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#4C1D95">05 · Edge AI &amp; Tail Latency</text>
-  <text x="791.0" y="169.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">RTSP ROI clips, p50/p95/p99 profiler</text>
-  <rect x="662" y="210" width="254" height="72" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5" />
-  <rect x="662" y="216" width="4" height="60" rx="2" fill="#0D9488" />
-  <text x="791.0" y="242.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#115E59">06 · IIoT Telemetry Pipelines</text>
-  <text x="791.0" y="257.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">JSON Schema 2020-12, SQLite WAL outbox</text>
-  <rect x="662" y="298" width="254" height="72" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5" />
-  <rect x="662" y="304" width="4" height="60" rx="2" fill="#16A34A" />
-  <text x="791.0" y="330.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#166534">07 · Closed-Loop Robotics</text>
-  <text x="791.0" y="345.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">Anti-windup PID, quad encoder, HIL</text>
-  <path d="M 314.0 246.0 L 336.0 246.0" fill="none" stroke="#0D9488" stroke-width="1.6" marker-end="url(#arrow-teal)" />
-  <path d="M 624.0 246.0 L 646.0 246.0" fill="none" stroke="#16A34A" stroke-width="1.6" marker-end="url(#arrow)" />
+<marker id="arr-slate" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 L 2.2 5 z" fill="#334155"/></marker>
+<marker id="arr-blue" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 L 2.2 5 z" fill="#2563EB"/></marker>
+<marker id="arr-teal" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 L 2.2 5 z" fill="#0D9488"/></marker>
+<marker id="arr-red" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 L 2.2 5 z" fill="#DC2626"/></marker>
+<marker id="arr-amber" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 L 2.2 5 z" fill="#D97706"/></marker>
+<marker id="arr-violet" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 L 2.2 5 z" fill="#7C3AED"/></marker>
+<marker id="arr-emerald" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 L 2.2 5 z" fill="#059669"/></marker>
+<marker id="arr-indigo" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 L 2.2 5 z" fill="#4F46E5"/></marker>
+<marker id="arr-rose" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 L 2.2 5 z" fill="#E11D48"/></marker>
+<marker id="arr-orange" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 L 2.2 5 z" fill="#EA580C"/></marker>
+<marker id="arr-cyan" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 L 2.2 5 z" fill="#0891B2"/></marker>
+<marker id="arr-muted" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 L 2.2 5 z" fill="#64748B"/></marker>
+<marker id="arr-sky" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 L 2.2 5 z" fill="#0284C7"/></marker>
+
+
+</defs>
+<rect x="1" y="1" width="1038" height="503" rx="16" fill="url(#canvas-bg)" stroke="#CBD5E1" stroke-width="1.6"/>
+<rect x="1" y="88" width="1038" height="416" fill="url(#dots)" opacity="0.85"/>
+<g clip-path="url(#card-clip)">
+  <rect x="0" y="0" width="1040" height="88" fill="url(#hdr-grad)"/>
+  <circle cx="970" cy="12" r="78" fill="#FFFFFF" fill-opacity="0.07"/>
+  <circle cx="1022" cy="76" r="54" fill="#FFFFFF" fill-opacity="0.06"/>
+  <circle cx="890" cy="84" r="32" fill="#FFFFFF" fill-opacity="0.05"/>
+  <rect x="28" y="16" width="198.79999999999998" height="19" rx="9.5" fill="#FFFFFF" fill-opacity="0.18" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="127.39999999999999" y="29" text-anchor="middle" font-family="'Cascadia Code', 'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="9.2" font-weight="700" fill="#FFFFFF" letter-spacing="0.9">CURRICULUM ARCHITECTURE</text>
+  <rect x="941.6" y="22" width="70.4" height="24" rx="12" fill="#FFFFFF" fill-opacity="0.16" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="1"/><text x="976.8" y="38" text-anchor="middle" font-family="'Cascadia Code', 'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#F8FAFC" letter-spacing="0.5">FIG 1.0</text>
+  <text x="28" y="55" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" letter-spacing="-0.2">Embedded &amp; Edge AI Engineering Stack</text>
+  <text x="28" y="75" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="500" fill="#E2E8F0">Bottom-up progression from electronics bench physics &amp; bare-metal C11 to RTOS, Linux drivers, Edge AI, IIoT &amp; robotics</text>
+  <rect x="0" y="85" width="1040" height="3" fill="#FFFFFF" fill-opacity="0.22"/>
+</g>
+<rect x="28" y="114" width="308" height="336" rx="12" fill="#FFFBEB" fill-opacity="0.5" stroke="#D97706" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="42" y="104" width="231.0" height="20" rx="10" fill="url(#g-amber)" filter="url(#shadow-sm)"/>
+<text x="157.5" y="117.5" text-anchor="middle" font-family="'Cascadia Code', 'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="9.2" font-weight="700" fill="#FFFFFF" letter-spacing="0.6">TIER 1 · HARDWARE &amp; BARE-METAL</text>
+<rect x="42" y="138" width="280" height="86" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5" filter="url(#shadow)"/>
+<path d="M 42.5 147 Q 42.5 138.5 51 138.5 L 313 138.5 Q 321.5 138.5 321.5 147 L 321.5 166 L 42.5 166 Z" fill="url(#g-amber)"/>
+<g transform="translate(51.0,144.0) scale(1.000)"><polygon points="9.2,1.5 3.5,9 7.8,9 6.8,14.5 12.5,7 8.2,7" fill="#FFFFFF"/></g>
+<text x="72" y="156.1" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#FFFFFF">00 · Electronics &amp; Bench Debug</text>
+<rect x="43" y="166" width="278" height="57" rx="9" fill="#FFFBEB" fill-opacity="0.42"/>
+<text x="182.0" y="190.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#92400E">E24 resistor sizing, RC &amp; dividers</text>
+<text x="182.0" y="206.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#334155">Oscilloscope &amp; bring-up checklist</text>
+<rect x="42" y="240" width="280" height="86" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" filter="url(#shadow)"/>
+<path d="M 42.5 249 Q 42.5 240.5 51 240.5 L 313 240.5 Q 321.5 240.5 321.5 249 L 321.5 268 L 42.5 268 Z" fill="url(#g-blue)"/>
+<g transform="translate(51.0,246.0) scale(1.000)"><rect x="4" y="4" width="8" height="8" rx="1.2" fill="none" stroke="#FFFFFF" stroke-width="1.4"/><rect x="6" y="6" width="4" height="4" fill="#FFFFFF"/><path d="M6 1.5V4M10 1.5V4M6 12V14.5M10 12V14.5M1.5 6H4M1.5 10H4M12 6H14.5M12 10H14.5" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/></g>
+<text x="72" y="258.1" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#FFFFFF">01 · Bare-Metal C11 / STM32</text>
+<rect x="43" y="268" width="278" height="57" rx="9" fill="#EFF6FF" fill-opacity="0.42"/>
+<text x="182.0" y="292.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#1E3A8A">Zero-heap MMIO register helpers</text>
+<text x="182.0" y="308.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#334155">SPSC ring buffer &amp; CRC32</text>
+<rect x="42" y="342" width="280" height="86" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" filter="url(#shadow)"/>
+<path d="M 42.5 351 Q 42.5 342.5 51 342.5 L 313 342.5 Q 321.5 342.5 321.5 351 L 321.5 370 L 42.5 370 Z" fill="url(#g-slate)"/>
+<g transform="translate(51.0,348.0) scale(1.000)"><rect x="2.2" y="2.8" width="11.6" height="10.4" rx="1.4" fill="none" stroke="#FFFFFF" stroke-width="1.4"/><circle cx="5" cy="5.8" r="1" fill="#FFFFFF"/><circle cx="11" cy="10.2" r="1" fill="#FFFFFF"/><path d="M6 5.8h2.5v4.4H10" fill="none" stroke="#FFFFFF" stroke-width="1.3"/></g>
+<text x="72" y="360.1" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#FFFFFF">08 · PCB Design Fundamentals</text>
+<rect x="43" y="370" width="278" height="57" rx="9" fill="#F8FAFC" fill-opacity="0.42"/>
+<text x="182.0" y="394.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#0F172A">IPC-2221 / 2152 trace rules</text>
+<text x="182.0" y="410.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#334155">Fab DRC audit &amp; board bring-up</text>
+<rect x="366" y="114" width="308" height="336" rx="12" fill="#F0FDFA" fill-opacity="0.5" stroke="#0D9488" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="380" y="104" width="217.20000000000002" height="20" rx="10" fill="url(#g-teal)" filter="url(#shadow-sm)"/>
+<text x="488.6" y="117.5" text-anchor="middle" font-family="'Cascadia Code', 'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="9.2" font-weight="700" fill="#FFFFFF" letter-spacing="0.6">TIER 2 · BUSES, RTOS &amp; LINUX</text>
+<rect x="380" y="138" width="280" height="86" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5" filter="url(#shadow)"/>
+<path d="M 380.5 147 Q 380.5 138.5 389 138.5 L 651 138.5 Q 659.5 138.5 659.5 147 L 659.5 166 L 380.5 166 Z" fill="url(#g-teal)"/>
+<g transform="translate(389.0,144.0) scale(1.000)"><path d="M1.5 8c1.3-3.5 2.7-3.5 4 0s2.7 3.5 4 0 2.7-3.5 4 0" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/></g>
+<text x="410" y="156.1" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#FFFFFF">02 · UART / SPI / I2C / CAN</text>
+<rect x="381" y="166" width="278" height="57" rx="9" fill="#F0FDFA" fill-opacity="0.42"/>
+<text x="520.0" y="190.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#115E59">FSM frame parser &amp; checksum</text>
+<text x="520.0" y="206.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#334155">9-clock I2C recovery, DBC decode</text>
+<rect x="380" y="240" width="280" height="86" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5" filter="url(#shadow)"/>
+<path d="M 380.5 249 Q 380.5 240.5 389 240.5 L 651 240.5 Q 659.5 240.5 659.5 249 L 659.5 268 L 380.5 268 Z" fill="url(#g-indigo)"/>
+<g transform="translate(389.0,246.0) scale(1.000)"><polygon points="8,2 14,5.2 8,8.4 2,5.2" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linejoin="round"/><path d="M2 8.2L8 11.4l6-3.2M2 11L8 14.2 14 11" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="410" y="258.1" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="11.4" font-weight="700" fill="#FFFFFF">03 · Real-Time OS (RTOS)</text>
+<rect x="381" y="268" width="278" height="57" rx="9" fill="#EEF2FF" fill-opacity="0.42"/>
+<text x="520.0" y="292.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#312E81">Static WCET task monitor</text>
+<text x="520.0" y="308.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#334155">O(1) fixed-block slab pool</text>
+<rect x="380" y="342" width="280" height="86" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5" filter="url(#shadow)"/>
+<path d="M 380.5 351 Q 380.5 342.5 389 342.5 L 651 342.5 Q 659.5 342.5 659.5 351 L 659.5 370 L 380.5 370 Z" fill="url(#g-violet)"/>
+<g transform="translate(389.0,348.0) scale(1.000)"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5M9.2 3L6.8 13" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="410" y="360.1" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#FFFFFF">04 · Embedded Linux Drivers</text>
+<rect x="381" y="370" width="278" height="57" rx="9" fill="#F5F3FF" fill-opacity="0.42"/>
+<text x="520.0" y="394.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#4C1D95">DTS overlays &amp; GPIO v2 poll</text>
+<text x="520.0" y="410.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#334155">Kernel kthread character device</text>
+<rect x="704" y="114" width="308" height="336" rx="12" fill="#ECFDF5" fill-opacity="0.5" stroke="#059669" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="718" y="104" width="244.8" height="20" rx="10" fill="url(#g-emerald)" filter="url(#shadow-sm)"/>
+<text x="840.4" y="117.5" text-anchor="middle" font-family="'Cascadia Code', 'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="9.2" font-weight="700" fill="#FFFFFF" letter-spacing="0.6">TIER 3 · EDGE AI, IIoT &amp; CONTROL</text>
+<rect x="718" y="138" width="280" height="86" rx="10" fill="#FFFFFF" stroke="#DB2777" stroke-width="1.5" filter="url(#shadow)"/>
+<path d="M 718.5 147 Q 718.5 138.5 727 138.5 L 989 138.5 Q 997.5 138.5 997.5 147 L 997.5 166 L 718.5 166 Z" fill="url(#g-pink)"/>
+<g transform="translate(727.0,144.0) scale(1.000)"><path d="M8 3.2C5.5 2 3 3.5 3 6c0 1.1.4 1.8 1 2.4-.5.6-.8 1.3-.8 2.2 0 1.8 1.6 3.1 3.3 2.8.5.4 1 .6 1.5.6V3.2zM8 3.2C10.5 2 13 3.5 13 6c0 1.1-.4 1.8-1 2.4.5.6.8 1.3.8 2.2 0 1.8-1.6 3.1-3.3 2.8-.5.4-1 .6-1.5.6V3.2z" fill="none" stroke="#FFFFFF" stroke-width="1.3"/></g>
+<text x="748" y="156.1" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#FFFFFF">05 · Edge AI &amp; Tail Latency</text>
+<rect x="719" y="166" width="278" height="57" rx="9" fill="#FDF2F8" fill-opacity="0.42"/>
+<text x="858.0" y="190.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#831843">RTSP ROI clip pipeline</text>
+<text x="858.0" y="206.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#334155">p50 / p95 / p99 profiler</text>
+<rect x="718" y="240" width="280" height="86" rx="10" fill="#FFFFFF" stroke="#0891B2" stroke-width="1.5" filter="url(#shadow)"/>
+<path d="M 718.5 249 Q 718.5 240.5 727 240.5 L 989 240.5 Q 997.5 240.5 997.5 249 L 997.5 268 L 718.5 268 Z" fill="url(#g-cyan)"/>
+<g transform="translate(727.0,246.0) scale(1.000)"><path d="M4.5 12.5h7.3a2.6 2.6 0 0 0 .3-5.2A3.6 3.6 0 0 0 5.3 6 2.8 2.8 0 0 0 4.5 12.5z" fill="none" stroke="#FFFFFF" stroke-width="1.4"/></g>
+<text x="748" y="258.1" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#FFFFFF">06 · IIoT Telemetry Pipelines</text>
+<rect x="719" y="268" width="278" height="57" rx="9" fill="#ECFEFF" fill-opacity="0.42"/>
+<text x="858.0" y="292.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#155E75">JSON Schema 2020-12 validator</text>
+<text x="858.0" y="308.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#334155">SQLite WAL store-and-forward</text>
+<rect x="718" y="342" width="280" height="86" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.5" filter="url(#shadow)"/>
+<path d="M 718.5 351 Q 718.5 342.5 727 342.5 L 989 342.5 Q 997.5 342.5 997.5 351 L 997.5 370 L 718.5 370 Z" fill="url(#g-emerald)"/>
+<g transform="translate(727.0,348.0) scale(1.000)"><circle cx="8" cy="8" r="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.4"/><circle cx="8" cy="8" r="1.1" fill="#FFFFFF"/><path d="M8 1.8v2.1M8 12.1v2.1M1.8 8h2.1M12.1 8h2.1M3.6 3.6l1.5 1.5M10.9 10.9l1.5 1.5M12.4 3.6l-1.5 1.5M5.1 10.9l-1.5 1.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/></g>
+<text x="748" y="360.1" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="11.4" font-weight="700" fill="#FFFFFF">07 · Closed-Loop Robotics</text>
+<rect x="719" y="370" width="278" height="57" rx="9" fill="#ECFDF5" fill-opacity="0.42"/>
+<text x="858.0" y="394.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#065F46">Anti-windup PID controller</text>
+<text x="858.0" y="410.5" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#334155">Quadrature encoder &amp; step HIL</text>
+<path d="M 336 282 L 366 282" fill="none" stroke="#0D9488" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" opacity="1.0" marker-end="url(#arr-teal)"/>
+<rect x="333.0" y="247.9" width="36.0" height="16.2" rx="8.1" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.1" filter="url(#shadow-sm)"/>
+<text x="351.0" y="258.9" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="8.2" font-weight="700" fill="#0D9488">BUS</text>
+<path d="M 674 282 L 704 282" fill="none" stroke="#059669" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" opacity="1.0" marker-end="url(#arr-emerald)"/>
+<rect x="671.0" y="247.9" width="36.0" height="16.2" rx="8.1" fill="#FFFFFF" stroke="#059669" stroke-width="1.1" filter="url(#shadow-sm)"/>
+<text x="689.0" y="258.9" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="8.2" font-weight="700" fill="#059669">APP</text>
+<rect x="28" y="458" width="984" height="34" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.1" filter="url(#shadow-sm)"/>
+<circle cx="46" cy="475" r="5" fill="#D97706"/>
+<text x="56" y="478.5" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1E293B">1. Bench Physics</text>
+<text x="158.8" y="478.5" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800" fill="#94A3B8">›</text>
+<circle cx="180.8" cy="475" r="5" fill="#2563EB"/>
+<text x="190.8" y="478.5" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1E293B">2. Register-Level C11</text>
+<text x="325.1" y="478.5" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800" fill="#94A3B8">›</text>
+<circle cx="347.1" cy="475" r="5" fill="#0D9488"/>
+<text x="357.1" y="478.5" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1E293B">3. Serial Protocols</text>
+<text x="478.8" y="478.5" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800" fill="#94A3B8">›</text>
+<circle cx="500.8" cy="475" r="5" fill="#4F46E5"/>
+<text x="510.8" y="478.5" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1E293B">4. RTOS / Linux</text>
+<text x="607.3" y="478.5" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800" fill="#94A3B8">›</text>
+<circle cx="629.3" cy="475" r="5" fill="#DB2777"/>
+<text x="639.3" y="478.5" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1E293B">5. Edge AI Inference</text>
+<text x="767.3" y="478.5" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800" fill="#94A3B8">›</text>
+<circle cx="789.3" cy="475" r="5" fill="#059669"/>
+<text x="799.3" y="478.5" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1E293B">6. IIoT &amp; Closed-Loop</text>
 </svg>
